@@ -1,0 +1,2430 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Академия Ли — Интерактивный курс академического рисунка</title>
+
+  <!-- Шрифт Nunito с чистым системным fallback для офлайна -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet" />
+
+  <!-- PDF.js v3.11.174 UMD: загрузка ОБОИХ скриптов обычным <script> регистрирует window.pdfjsWorker
+       для работы fake-worker в том же потоке (без CORS / SecurityError на file:// и opaque origin) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"></script>
+
+  <style>
+    /* =========================================================================
+       1. ПЕРЕМЕННЫЕ ТЕМЫ И DUOLINGO 3D UI KIT (БЕЗ КРУЖКОВ ДЛЯ УРОКОВ)
+       ========================================================================= */
+    :root {
+      --bg: #F4F7FA;
+      --surface: #FFFFFF;
+      --surface-2: #EEF3F7;
+      --border: #E2E8F0;
+      --border-strong: #CBD5E1;
+      --text: #1F2937;
+      --text-muted: #64748B;
+      --rail: #DCE4EC;
+
+      --green: #58CC02;
+      --green-dark: #46A302;
+      --blue: #1CB0F6;
+      --blue-dark: #1899D6;
+      --gold: #FFC800;
+      --gold-dark: #D9A000;
+      --orange: #FF9600;
+      --orange-dark: #D97706;
+      --purple: #CE82FF;
+      --purple-dark: #A55EE0;
+      --red: #FF4B4B;
+      --red-dark: #D32F2F;
+    }
+
+    html.dark {
+      --bg: #131F24;
+      --surface: #1B2B33;
+      --surface-2: #22353E;
+      --border: #334752;
+      --border-strong: #465F6D;
+      --text: #F1F5F9;
+      --text-muted: #94A3B8;
+      --rail: #2C3E47;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Nunito', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+      line-height: 1.45;
+      overflow-x: hidden;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    body.modal-open {
+      overflow: hidden !important;
+    }
+
+    /* Кнопки */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 16px;
+      border-radius: 14px;
+      border: 2px solid transparent;
+      border-bottom: 4px solid transparent;
+      font-family: inherit;
+      font-weight: 800;
+      font-size: 13px;
+      letter-spacing: 0.01em;
+      cursor: pointer;
+      user-select: none;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: transform 0.08s ease, filter 0.15s ease, border-bottom-width 0.08s ease;
+    }
+    .btn:hover:not(:disabled) { filter: brightness(1.04); }
+    .btn:active:not(:disabled) {
+      transform: translateY(2px);
+      border-bottom-width: 2px;
+    }
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+    .btn-sm { padding: 7px 12px; font-size: 12px; border-radius: 12px; }
+    .btn-lg { padding: 13px 22px; font-size: 15px; border-radius: 16px; }
+    .btn-green { background: var(--green); color: #fff; border-bottom-color: var(--green-dark); }
+    .btn-blue { background: var(--blue); color: #fff; border-bottom-color: var(--blue-dark); }
+    .btn-gold { background: var(--gold); color: #3B2800; border-bottom-color: var(--gold-dark); }
+    .btn-orange { background: var(--orange); color: #fff; border-bottom-color: var(--orange-dark); }
+    .btn-purple { background: var(--purple); color: #fff; border-bottom-color: var(--purple-dark); }
+    .btn-red { background: var(--red); color: #fff; border-bottom-color: var(--red-dark); }
+    .btn-surface {
+      background: var(--surface);
+      color: var(--text);
+      border-color: var(--border);
+      border-bottom-color: var(--border-strong);
+    }
+
+    /* Карточки */
+    .card {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-bottom: 4px solid var(--border-strong);
+      border-radius: 16px;
+      padding: 16px;
+    }
+
+    /* Шапка (z-index: 30) */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: var(--surface);
+      border-bottom: 2px solid var(--border);
+    }
+    .header-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .brand-logo {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: var(--green);
+      border-bottom: 4px solid var(--green-dark);
+      color: #fff;
+      font-weight: 900;
+      font-size: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .brand-title { font-weight: 900; font-size: 16px; line-height: 1.1; }
+    .brand-sub { font-size: 12px; font-weight: 700; color: var(--text-muted); }
+
+    .stats-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .stat-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 10px;
+      border-radius: 12px;
+      background: var(--surface-2);
+      border: 2px solid var(--border);
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .stat-pill:hover { border-color: var(--border-strong); }
+
+    /* Контейнер */
+    .main-wrap {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 16px 14px 64px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* Панель инструментов */
+    .toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .toolbar-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Переключатель */
+    .switch {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      user-select: none;
+    }
+    .switch input {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--green);
+      cursor: pointer;
+    }
+
+    /* Модули и прямоугольные 3D-блоки уроков */
+    .module-block {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .module-banner {
+      border-radius: 16px;
+      padding: 16px 18px;
+      color: #fff;
+      border-bottom: 4px solid rgba(0,0,0,0.22);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      cursor: pointer;
+    }
+    .module-banner-title { font-weight: 900; font-size: 18px; margin: 0; }
+    .module-banner-sub { font-size: 12px; font-weight: 700; opacity: 0.92; margin-top: 2px; }
+    .module-progress-badge {
+      background: rgba(0,0,0,0.18);
+      padding: 6px 12px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 900;
+      white-space: nowrap;
+    }
+
+    .lesson-list {
+      position: relative;
+      padding-left: 26px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .lesson-list::before {
+      content: '';
+      position: absolute;
+      left: 9px;
+      top: 10px;
+      bottom: 10px;
+      width: 4px;
+      background: var(--rail);
+      border-radius: 99px;
+    }
+    .lesson-card {
+      position: relative;
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-bottom: 5px solid var(--border-strong);
+      border-radius: 16px;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      transition: transform 0.08s ease, border-color 0.2s ease;
+    }
+    .lesson-card::before {
+      content: '';
+      position: absolute;
+      left: -22px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 14px;
+      height: 6px;
+      border-radius: 4px;
+      background: var(--rail);
+    }
+    .lesson-card.state-available { border-color: var(--green); border-bottom-color: var(--green-dark); }
+    .lesson-card.state-available::before { background: var(--green); }
+    .lesson-card.state-passed { border-color: var(--blue); border-bottom-color: var(--blue-dark); }
+    .lesson-card.state-passed::before { background: var(--blue); }
+    .lesson-card.state-mastered {
+      border-color: var(--gold);
+      border-bottom-color: var(--gold-dark);
+      background: linear-gradient(135deg, rgba(255,200,0,0.09), transparent 60%), var(--surface);
+    }
+    .lesson-card.state-mastered::before { background: var(--gold); }
+    .lesson-card.state-locked {
+      opacity: 0.62;
+      background: var(--surface-2);
+    }
+
+    .lesson-info { flex: 1; min-width: 0; }
+    .lesson-meta-top {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 4px;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 8px;
+      font-size: 11px;
+      font-weight: 800;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+    }
+    .badge-green { background: rgba(88,204,2,0.14); color: #367d00; border-color: rgba(88,204,2,0.35); }
+    html.dark .badge-green { color: #8ce646; }
+    .badge-blue { background: rgba(28,176,246,0.14); color: #0c7bb3; border-color: rgba(28,176,246,0.35); }
+    html.dark .badge-blue { color: #56c8ff; }
+    .badge-gold { background: rgba(255,200,0,0.2); color: #8f6200; border-color: rgba(255,200,0,0.45); }
+    html.dark .badge-gold { color: #ffd94a; }
+    .badge-orange { background: rgba(255,150,0,0.14); color: #b56500; border-color: rgba(255,150,0,0.35); }
+    html.dark .badge-orange { color: #ffb347; }
+    .badge-red { background: rgba(255,75,75,0.14); color: #b91c1c; border-color: rgba(255,75,75,0.35); }
+    html.dark .badge-red { color: #ff8080; }
+
+    .lesson-title { font-weight: 800; font-size: 15px; margin: 0; }
+    .lesson-meta-bottom {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+    .stars-row { display: inline-flex; align-items: center; gap: 2px; vertical-align: middle; }
+    .lesson-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    /* =========================================================================
+       2. СТРОГАЯ ИЕРАРХИЯ Z-INDEX МОДАЛЬНЫХ ОКОН
+       - Lesson modal: 100
+       - PDF modal: 200
+       - Gallery / Calendar / Settings / Shop modals: 250
+       - Confirm modal: 400
+       - Toast: 500
+       ========================================================================= */
+    .modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.72);
+      backdrop-filter: blur(4px);
+      display: none !important;
+      pointer-events: none !important;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+    }
+    .modal.open {
+      display: flex !important;
+      pointer-events: auto !important;
+    }
+    #lessonModal { z-index: 100; }
+    #pdfModal { z-index: 200; padding: 0; background: #0F172A; }
+    #galleryModal, #calendarModal, #settingsModal, #shopModal { z-index: 250; }
+    #confirmModal { z-index: 400; }
+
+    .modal-dialog {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-bottom: 5px solid var(--border-strong);
+      border-radius: 18px;
+      width: 100%;
+      max-width: 780px;
+      max-height: 92vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      animation: popIn 0.16s ease-out;
+    }
+    .modal-dialog-sm { max-width: 440px; }
+    .modal-dialog-lg { max-width: 960px; }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.96) translateY(8px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .modal-header {
+      flex-shrink: 0;
+      position: relative;
+      z-index: 20;
+      padding: 14px 18px;
+      border-bottom: 2px solid var(--border);
+      background: var(--surface-2);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      pointer-events: auto;
+    }
+    .modal-title { font-weight: 900; font-size: 16px; margin: 0; }
+    .modal-body {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .modal-footer {
+      flex-shrink: 0;
+      padding: 12px 18px;
+      border-top: 2px solid var(--border);
+      background: var(--surface-2);
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* PDF-просмотрщик: шапка изолирована, рендер строго в .pdf-viewport */
+    .pdf-shell {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      background: #0F172A;
+      color: #F8FAFC;
+    }
+    .pdf-header {
+      flex-shrink: 0;
+      position: relative;
+      z-index: 20;
+      pointer-events: auto;
+      background: #1E293B;
+      border-bottom: 2px solid #334155;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .pdf-subbar {
+      flex-shrink: 0;
+      position: relative;
+      z-index: 19;
+      background: #162032;
+      border-bottom: 1px solid #334155;
+      padding: 7px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .pdf-viewport {
+      flex: 1;
+      min-height: 0;
+      position: relative;
+      overflow: auto;
+      z-index: 1;
+      background: #0B1120;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 16px;
+      gap: 14px;
+    }
+    .pdf-canvas-wrap {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      max-width: 100%;
+    }
+    .pdf-page-canvas {
+      background: #FFFFFF;
+      border-radius: 6px;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.45);
+      max-width: 100%;
+      height: auto;
+      transition: filter 0.2s ease;
+    }
+    .pdf-page-canvas.inverted {
+      filter: invert(0.9) hue-rotate(180deg);
+    }
+    .pdf-native-box {
+      width: 100%;
+      height: 100%;
+      min-height: 75vh;
+      border: 0;
+      border-radius: 8px;
+      background: #fff;
+    }
+
+    /* Поля ввода */
+    .input, .textarea, .select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 2px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      outline: none;
+    }
+    .input:focus, .textarea:focus, .select:focus {
+      border-color: var(--blue);
+    }
+
+    /* Таймер */
+    .timer-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      padding: 16px;
+      border-radius: 16px;
+      background: var(--surface-2);
+      border: 2px solid var(--border);
+    }
+    .timer-display {
+      font-size: 44px;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.02em;
+    }
+
+    /* Диагностика */
+    .diag-strip {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 11px;
+      font-weight: 800;
+    }
+    .diag-chip {
+      padding: 3px 8px;
+      border-radius: 8px;
+      background: rgba(148,163,184,0.16);
+      border: 1px solid rgba(148,163,184,0.3);
+    }
+    .diag-ok { color: #4ade80; border-color: rgba(74,222,128,0.4); }
+    .diag-warn { color: #fbbf24; border-color: rgba(251,191,36,0.4); }
+
+    /* Тосты (z-index: 500) */
+    #toastContainer {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 500;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      align-items: center;
+      pointer-events: none;
+      width: 92%;
+      max-width: 440px;
+    }
+    .toast {
+      pointer-events: auto;
+      padding: 10px 16px;
+      border-radius: 14px;
+      font-size: 13px;
+      font-weight: 800;
+      color: #fff;
+      background: #1F2937;
+      border: 2px solid #0F172A;
+      border-bottom: 4px solid #0F172A;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.28);
+      text-align: center;
+      animation: popIn 0.16s ease-out;
+    }
+    .toast-success { background: var(--green); border-color: var(--green-dark); }
+    .toast-warn { background: var(--orange); border-color: var(--orange-dark); }
+    .toast-error { background: var(--red); border-color: var(--red-dark); }
+
+    /* Календарь */
+    .heatmap-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+    }
+    .heatmap-cell {
+      height: 36px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 800;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+    }
+    .heatmap-cell.lv1 { background: rgba(88,204,2,0.35); color: var(--text); }
+    .heatmap-cell.lv2 { background: var(--green); color: #fff; }
+
+    /* Галерея */
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 12px;
+    }
+    .gallery-card {
+      background: var(--surface-2);
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .gallery-card img {
+      width: 100%;
+      height: 160px;
+      object-fit: cover;
+      background: #0F172A;
+    }
+
+    @media (max-width: 680px) {
+      .lesson-card { flex-direction: column; align-items: stretch; }
+      .lesson-actions { justify-content: flex-end; flex-wrap: wrap; }
+      .timer-display { font-size: 36px; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Скрытые input'ы -->
+  <input type="file" id="pdfFileInput" accept=".pdf,application/pdf" style="display:none" />
+  <input type="file" id="jsonImportInput" accept=".json,application/json" style="display:none" />
+
+  <!-- =========================================================================
+       ШАПКА ПРИЛОЖЕНИЯ (z-index: 30)
+       ========================================================================= -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-logo">Ли</div>
+        <div>
+          <div class="brand-title">Академия Ли</div>
+          <div class="brand-sub" id="headerProgressSub">0 / 42 уроков</div>
+        </div>
+      </div>
+
+      <div class="stats-bar">
+        <button type="button" class="stat-pill" id="btnOpenPdfHeader" title="Открыть или загрузить PDF учебника">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+          <span id="pdfStatusHeaderLabel">PDF</span>
+        </button>
+
+        <button type="button" class="stat-pill" id="btnOpenCalendar" title="Календарь активности и стрик">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="#FF9600"><path d="M12 2c.5 4-2 6-2 9a4 4 0 0 0 8 0c0-2-1-3.5-2-5 1.5 1 4 3.5 4 7a8 8 0 1 1-16 0c0-4.5 4-8.5 8-11z"/></svg>
+          <span id="statStreak" style="color:#FF9600">0</span>
+        </button>
+
+        <button type="button" class="stat-pill" id="btnOpenShop" title="Кристаллы и магазин заморозок">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="#1CB0F6"><polygon points="12 2 21 9 12 22 3 9 12 2"/></svg>
+          <span id="statGems" style="color:#1CB0F6">0</span>
+        </button>
+
+        <div class="stat-pill" title="Опыт (XP)" style="cursor:default">
+          <span style="color:#CE82FF">XP</span>
+          <span id="statXp">0</span>
+        </div>
+
+        <div class="stat-pill" title="Всего заработано звёзд из 126" style="cursor:default">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="#FFC800"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          <span id="statStars">0 / 126</span>
+        </div>
+
+        <button type="button" class="btn btn-surface btn-sm" id="btnThemeToggle" title="Светлая / тёмная тема" aria-label="Переключить тему">
+          <svg id="themeIconSvg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- =========================================================================
+       ОСНОВНОЙ КОНТЕНТ
+       ========================================================================= -->
+  <main class="main-wrap">
+    <!-- Панель управления -->
+    <div class="card toolbar">
+      <div class="toolbar-group">
+        <button type="button" class="btn btn-blue btn-sm" id="btnUploadPdfMain">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          Загрузить PDF
+        </button>
+        <button type="button" class="btn btn-surface btn-sm" id="btnOpenGallery">Галерея</button>
+        <button type="button" class="btn btn-surface btn-sm" id="btnOpenCalendarMain">Календарь</button>
+        <button type="button" class="btn btn-surface btn-sm" id="btnOpenSettings">Настройки</button>
+      </div>
+      <label class="switch">
+        <input type="checkbox" id="toggleFreeMode" />
+        <span>Свободный режим</span>
+      </label>
+    </div>
+
+    <!-- Статус PDF -->
+    <div id="pdfStatusBanner" class="card" style="display:none; padding:12px 16px;"></div>
+
+    <!-- Список 9 модулей и 42 уроков -->
+    <div id="courseContainer" style="display:flex; flex-direction:column; gap:20px;"></div>
+  </main>
+
+  <!-- =========================================================================
+       МОДАЛКА УРОКА (z-index: 100)
+       ========================================================================= -->
+  <div id="lessonModal" class="modal" role="dialog" aria-modal="true">
+    <div class="modal-dialog modal-dialog-lg">
+      <div class="modal-header">
+        <div style="display:flex; align-items:center; gap:10px; min-width:0;">
+          <button type="button" class="btn btn-surface btn-sm" id="lessonBackBtn">← Назад</button>
+          <div style="min-width:0;">
+            <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+              <span class="badge badge-green" id="lessonModalNum">Урок 1</span>
+              <span id="lessonModalStars" class="stars-row"></span>
+            </div>
+            <h2 class="modal-title" id="lessonModalTitle" style="margin-top:2px;">Название урока</h2>
+          </div>
+        </div>
+        <button type="button" class="btn btn-surface btn-sm" id="lessonCloseBtn">× Закрыть</button>
+      </div>
+      <div class="modal-body" id="lessonModalBody"></div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       МОДАЛКА PDF-ПРОСМОТРЩИКА (z-index: 200)
+       ========================================================================= -->
+  <div id="pdfModal" class="modal" role="dialog" aria-modal="true">
+    <div class="pdf-shell">
+      <!-- Шапка PDF: изолирована (flex-shrink:0, z-index:20) -->
+      <div class="pdf-header">
+        <div style="display:flex; align-items:center; gap:8px; min-width:0;">
+          <button type="button" class="btn btn-surface btn-sm" id="pdfBackBtn" style="background:#334155; color:#fff; border-color:#475569; border-bottom-color:#0f172a;">← Назад</button>
+          <div style="min-width:0;">
+            <div id="pdfModalTitle" style="font-weight:900; font-size:14px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Учебник Н. Г. Ли</div>
+            <div id="pdfModalSubtitle" style="font-size:11px; color:#94A3B8; font-weight:700;">PDF не загружен</div>
+          </div>
+        </div>
+
+        <!-- Навигация по страницам -->
+        <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-surface btn-sm" id="pdfPrevBtn" style="background:#334155; color:#fff; border-color:#475569; border-bottom-color:#0f172a;">‹</button>
+          <div style="display:flex; align-items:center; gap:4px; background:#0F172A; border:1px solid #475569; border-radius:10px; padding:4px 8px; font-size:12px; font-weight:800;">
+            <span>стр.</span>
+            <input type="number" id="pdfPageInput" min="1" value="1" style="width:46px; background:transparent; border:0; color:#fff; text-align:center; font-weight:900; outline:none;" />
+            <span style="color:#94A3B8;">/ <span id="pdfTotalPages">0</span></span>
+          </div>
+          <button type="button" class="btn btn-surface btn-sm" id="pdfNextBtn" style="background:#334155; color:#fff; border-color:#475569; border-bottom-color:#0f172a;">›</button>
+          <button type="button" class="btn btn-blue btn-sm" id="pdfJumpLessonBtn" style="display:none;">К страницам урока</button>
+        </div>
+
+        <!-- Масштаб, режимы и закрытие -->
+        <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-surface btn-sm" id="pdfZoomOutBtn" style="background:#334155; color:#fff; border-color:#475569; border-bottom-color:#0f172a;">−</button>
+          <button type="button" class="btn btn-surface btn-sm" id="pdfFitBtn" style="background:#334155; color:#fff; border-color:#475569; border-bottom-color:#0f172a;">По ширине</button>
+          <button type="button" class="btn btn-surface btn-sm" id="pdfZoomInBtn" style="background:#334155; color:#fff; border-color:#475569; border-bottom-color:#0f172a;">+</button>
+          <button type="button" class="btn btn-surface btn-sm" id="pdfSpreadBtn" style="background:#334155; color:#fff; border-color:#475569; border-bottom-color:#0f172a;" title="1 или 2 страницы рядом">1 стр.</button>
+          <button type="button" class="btn btn-surface btn-sm" id="pdfInvertBtn" style="background:#334155; color:#fff; border-color:#475569; border-bottom-color:#0f172a;" title="Инверсия цвета для ночного чтения">Инверсия</button>
+          <button type="button" class="btn btn-orange btn-sm" id="pdfEngineBtn" title="Переключить движок рендера PDF">PDF.js</button>
+          <button type="button" class="btn btn-red btn-sm" id="pdfCloseBtn">× Закрыть</button>
+        </div>
+      </div>
+
+      <!-- Подпанель калибровки и диагностики -->
+      <div class="pdf-subbar">
+        <div class="diag-strip" id="pdfDiagStrip"></div>
+        <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+          <span style="color:#94A3B8;">Смещение PDF:</span>
+          <button type="button" class="btn btn-surface btn-sm" id="pdfOffsetMinus" style="padding:3px 8px; background:#334155; color:#fff; border-color:#475569; border-bottom-color:#0f172a;">−</button>
+          <span id="pdfOffsetVal" style="min-width:24px; text-align:center;">0</span>
+          <button type="button" class="btn btn-surface btn-sm" id="pdfOffsetPlus" style="padding:3px 8px; background:#334155; color:#fff; border-color:#475569; border-bottom-color:#0f172a;">+</button>
+          <button type="button" class="btn btn-green btn-sm" id="pdfPickBtn" style="padding:4px 10px;">Выбрать файл</button>
+          <button type="button" class="btn btn-red btn-sm" id="pdfDeleteBtn" style="padding:4px 10px; display:none;">Удалить PDF</button>
+        </div>
+      </div>
+
+      <!-- Изолированный контейнер рендера PDF -->
+      <div class="pdf-viewport" id="pdfViewport"></div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       МОДАЛКА ГАЛЕРЕИ (z-index: 250)
+       ========================================================================= -->
+  <div id="galleryModal" class="modal" role="dialog" aria-modal="true">
+    <div class="modal-dialog modal-dialog-lg">
+      <div class="modal-header">
+        <h2 class="modal-title">Галерея работ («Было → Стало»)</h2>
+        <button type="button" class="btn btn-surface btn-sm" data-close-modal="galleryModal">× Закрыть</button>
+      </div>
+      <div class="modal-body" id="galleryModalBody"></div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       МОДАЛКА КАЛЕНДАРЯ (z-index: 250)
+       ========================================================================= -->
+  <div id="calendarModal" class="modal" role="dialog" aria-modal="true">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h2 class="modal-title">Календарь активности и стрик</h2>
+        <button type="button" class="btn btn-surface btn-sm" data-close-modal="calendarModal">× Закрыть</button>
+      </div>
+      <div class="modal-body" id="calendarModalBody"></div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       МОДАЛКА МАГАЗИНА ЗАМОРОЗОК (z-index: 250)
+       ========================================================================= -->
+  <div id="shopModal" class="modal" role="dialog" aria-modal="true">
+    <div class="modal-dialog modal-dialog-sm">
+      <div class="modal-header">
+        <h2 class="modal-title">Кристаллы и заморозка стрика</h2>
+        <button type="button" class="btn btn-surface btn-sm" data-close-modal="shopModal">× Закрыть</button>
+      </div>
+      <div class="modal-body" id="shopModalBody"></div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       МОДАЛКА НАСТРОЕК (z-index: 250)
+       ========================================================================= -->
+  <div id="settingsModal" class="modal" role="dialog" aria-modal="true">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h2 class="modal-title">Настройки и диагностика</h2>
+        <button type="button" class="btn btn-surface btn-sm" data-close-modal="settingsModal">× Закрыть</button>
+      </div>
+      <div class="modal-body" id="settingsModalBody"></div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       КАСТОМНОЕ ОКНО ПОДТВЕРЖДЕНИЯ (z-index: 400) — НИКАКИХ window.confirm()
+       ========================================================================= -->
+  <div id="confirmModal" class="modal" role="alertdialog" aria-modal="true">
+    <div class="modal-dialog modal-dialog-sm">
+      <div class="modal-header">
+        <div style="display:flex; align-items:center; gap:8px;">
+          <span id="confirmIcon" style="font-size:20px;">⚠️</span>
+          <h3 class="modal-title" id="confirmTitle">Подтвердите действие</h3>
+        </div>
+        <button type="button" class="btn btn-surface btn-sm" id="confirmCloseX">×</button>
+      </div>
+      <div class="modal-body">
+        <p id="confirmText" style="margin:0; font-size:14px; font-weight:700; color:var(--text);"></p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-surface" id="confirmCancelBtn">Отмена</button>
+        <button type="button" class="btn btn-red" id="confirmOkBtn">Подтвердить</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Контейнер тостов (z-index: 500) -->
+  <div id="toastContainer"></div>
+
+  <script>
+    /* =========================================================================
+       1. ДАННЫЕ КУРСА: 9 МОДУЛЕЙ, 42 УРОКА (Н. Г. ЛИ)
+       ========================================================================= */
+    const MODULES = [
+      { id: 1, title: 'Модуль 1: Введение и основы видения', color: '#58CC02' },
+      { id: 2, title: 'Модуль 2: Простые геометрические тела', color: '#1CB0F6' },
+      { id: 3, title: 'Модуль 3: Светотень и группа геометрических тел', color: '#CE82FF' },
+      { id: 4, title: 'Модуль 4: Бытовые предметы и натюрморт', color: '#FF9600' },
+      { id: 5, title: 'Модуль 5: Интерьер и архитектурные детали', color: '#00BFA6' },
+      { id: 6, title: 'Модуль 6: Пластическая анатомия и череп', color: '#5B7CFA' },
+      { id: 7, title: 'Модуль 7: Части лица', color: '#FF6B6B' },
+      { id: 8, title: 'Модуль 8: Гипсовая голова и портрет с натуры', color: '#F59E0B' },
+      { id: 9, title: 'Модуль 9: Фигура человека и итоговые постановки', color: '#E11D48' }
+    ];
+
+    const LESSONS = [
+      // Модуль 1
+      { id: 1, moduleId: 1, title: 'Введение, метод Ли, форма и конструкция', bookPages: '1–8', pdfStart: 1, pdfEnd: 4, minutes: 25, diff: 'Базовый', materials: 'Бумага А4, карандаши HB/2B, ластик, простой предмет.', steps: ['Прочитать стр. 1–4 PDF.', 'Разобрать простой предмет на базовые геометрические тела.', 'Сделать быстрый конструктивный набросок с осями симметрии.'], tip: 'Не обводите контур вслепую — всегда стройте предмет «насквозь», как прозрачный каркас.' },
+      { id: 2, moduleId: 1, title: 'Линейная и наблюдательная перспектива', bookPages: '9–17', pdfStart: 5, pdfEnd: 10, minutes: 35, diff: 'Базовый', materials: 'Бумага А4/А3, карандаш HB, ластик.', steps: ['Изучить схемы линии горизонта и точек схода.', 'Нарисовать дорогу с убывающими столбами.', 'Построить куб с 1 и с 2 точками схода.'], tip: 'Следите, чтобы точки схода не находились слишком близко друг к другу — это ломает углы.' },
+      { id: 3, moduleId: 1, title: 'Пропорции головы, тела и каноны', bookPages: '18–27', pdfStart: 11, pdfEnd: 15, minutes: 30, diff: 'Базовый', materials: 'Бумага А3, карандаш HB/2B, ластик.', steps: ['Разобрать каноны пропорций на стр. 11–15 PDF.', 'Вычертить схему деления лица на трети.', 'Построить схему фигуры высотой 7,5–8 голов.'], tip: 'Линия глаз проходит примерно по середине высоты всей головы.' },
+      { id: 4, moduleId: 1, title: 'Композиция, видоискатель и равновесие', bookPages: '28–33', pdfStart: 16, pdfEnd: 18, minutes: 30, diff: 'Базовый', materials: 'Бумага А4, мягкий карандаш 2B, картонный видоискатель.', steps: ['Сделать рамку-видоискатель из бумаги.', 'Выполнить 4 мини-эскиза компоновки в разных форматах.', 'Выбрать наиболее уравновешенный вариант.'], tip: 'Оставляйте чуть больше воздуха снизу и в направлении движения или взгляда.' },
+
+      // Модуль 2
+      { id: 5, moduleId: 2, title: 'Каркасный метод и геометрия форм', bookPages: '34–37', pdfStart: 19, pdfEnd: 20, minutes: 25, diff: 'Базовый', materials: 'Бумага А4, карандаш HB, ластик.', steps: ['Изучить переход от плоской фигуры к объёмному телу.', 'Нарисовать прозрачные каркасы куба, призмы и цилиндра.', 'Усилить ближние к зрителю рёбра.'], tip: 'Толщина и контраст линии помогают передать глубину даже без штриховки.' },
+      { id: 6, moduleId: 2, title: 'Куб: визирование и построение', bookPages: '38–41', pdfStart: 21, pdfEnd: 22, minutes: 45, diff: 'Средний', materials: 'Бумага А3, карандаш HB/B, ластик.', steps: ['Закомпоновать куб в листе.', 'Проверить углы наклона граней методом визирования.', 'Построить куб насквозь, проверив схождение всех рёбер.'], tip: 'Вертикальные рёбра куба в классической постановке остаются строго вертикальными.' },
+      { id: 7, moduleId: 2, title: 'Призмы (3- и 6-гранная) и пирамиды', bookPages: '42–44', pdfStart: 23, pdfEnd: 24, minutes: 50, diff: 'Средний', materials: 'Бумага А3, карандаш HB/B, ластик.', steps: ['Построить основание через вспомогательную окружность.', 'Возвести рёбра трёхгранной и шестигранной призм.', 'Построить пирамиды вертикально и лёжа.'], tip: 'Вершина пирамиды должна лежать строго на перпендикуляре к центру основания.' },
+      { id: 8, moduleId: 2, title: 'Эллипсы и построение цилиндра', bookPages: '44–51', pdfStart: 24, pdfEnd: 27, minutes: 50, diff: 'Средний', materials: 'Бумага А3, карандаш HB/2B, ластик.', steps: ['Нарисовать серию эллипсов разного раскрытия.', 'Построить вертикальный и горизонтальный цилиндры.', 'Проверить перпендикулярность большой оси эллипса к оси вращения.'], tip: 'Никаких острых «уголков» по бокам эллипса — дуга должна быть плавной.' },
+      { id: 9, moduleId: 2, title: 'Конус и шар', bookPages: '52–57', pdfStart: 28, pdfEnd: 30, minutes: 50, diff: 'Средний', materials: 'Бумага А3, карандаш HB/2B, клячка.', steps: ['Построить конус через ось и эллипс основания.', 'Наметить шар с конструктивными сечениями.', 'Наложить лёгкую тональную лепку.'], tip: 'На шаре самый яркий контраст находится на границе собственной тени.' },
+      { id: 10, moduleId: 2, title: 'Врезки и трансформации на основе куба', bookPages: '58–62', pdfStart: 31, pdfEnd: 32, minutes: 45, diff: 'Средний', materials: 'Бумага А3, карандаш HB/B, ластик.', steps: ['Построить базовый куб насквозь.', 'Выполнить 2–3 врезки (вырез, цилиндр, полусфера).', 'Выделить линии пересечения плоскостей.'], tip: 'Представляйте внутренние стенки врезки так же чётко, как внешние.' },
+
+      // Модуль 3
+      { id: 11, moduleId: 3, title: 'Закон света, теней и тональная растяжка', bookPages: '63–67', pdfStart: 33, pdfEnd: 35, minutes: 45, diff: 'Средний', materials: 'Бумага А4/А3, карандаши 2H–4B.', steps: ['Сделать ровную тональную растяжку от белого к чёрному.', 'Построить схему падения луча 45° и падающей тени.', 'Отработать плавный штрих по форме.'], tip: 'Рефлекс в собственной тени никогда не должен быть светлее полутона на свету.' },
+      { id: 12, moduleId: 3, title: 'Группа из 2 тел (куб и цилиндр)', bookPages: '68–72', pdfStart: 36, pdfEnd: 37, minutes: 90, diff: 'Сложный', materials: 'Бумага А3, карандаши HB–4B, клячка.', steps: ['Закомпоновать группу как единую массу (~2/3 листа).', 'Построить следки оснований на предметной плоскости.', 'Проработать светотень и взаимосвязь теней.'], tip: 'Проверяйте, чтобы основания тел не «врезались» друг в друга.' },
+      { id: 13, moduleId: 3, title: 'Группа из 3–4 геометрических тел', bookPages: '73', pdfStart: 38, pdfEnd: 38, minutes: 120, diff: 'Экзамен', materials: 'Бумага А3, карандаши HB–4B, клячка.', steps: ['Построить все тела одновременно с учётом следков.', 'Разобрать большие тональные отношения с фоном.', 'Обобщить рисунок, выделив передний план.'], tip: 'В завершение прищурьтесь — работа должна читаться как цельное пятно.' },
+
+      // Модуль 4
+      { id: 14, moduleId: 4, title: 'Бытовые предметы и построение бидона', bookPages: '74–77', pdfStart: 39, pdfEnd: 40, minutes: 60, diff: 'Средний', materials: 'Бумага А3, карандаш HB–2B, ластик.', steps: ['Разметить вертикальную ось и ключевые эллипсы бидона.', 'Показать толщину вальцовки горловины и крепление ручки.', 'Проложить базовую светотень.'], tip: 'Эллипсы, расположенные ниже линии горизонта, раскрываются сильнее к низу.' },
+      { id: 15, moduleId: 4, title: 'Гипсовая ваза: сложные тела вращения', bookPages: '78–81', pdfStart: 41, pdfEnd: 42, minutes: 75, diff: 'Сложный', materials: 'Бумага А3, карандаши HB–3B, клячка.', steps: ['Разделить высоту вазы на конструктивные модули.', 'Построить профили симметрично относительно оси.', 'Выявить объём и толщину стенок.'], tip: 'Сверяйте расстояния от оси до контура слева и справа на каждом уровне.' },
+      { id: 16, moduleId: 4, title: 'Этапы академического натюрморта', bookPages: '82–90', pdfStart: 42, pdfEnd: 46, minutes: 90, diff: 'Сложный', approx: true, materials: 'Бумага А3, карандаши HB–4B, клячка.', steps: ['Выполнить форэскиз и компоновку группы.', 'Построить все предметы насквозь.', 'Набрать общий тон и довести до цельности.'], tip: 'Не переходите к деталям, пока не уверены в пропорциях и тоне всей массы.' },
+      { id: 17, moduleId: 4, title: 'Драпировка и характер складок', bookPages: '91–102', pdfStart: 46, pdfEnd: 52, minutes: 90, diff: 'Сложный', approx: true, materials: 'Бумага А3, карандаши HB–4B, клячка.', steps: ['Наметить точки подвеса ткани.', 'Построить складки как цилиндры и конусы.', 'Мягко проработать свет, тень и рефлексы.'], tip: 'Следите за тем, чтобы ткань передавала свою мягкость, а не казалась жестяной.' },
+      { id: 18, moduleId: 4, title: 'Сложный натюрморт с драпировкой', bookPages: '103–116', pdfStart: 52, pdfEnd: 58, minutes: 150, diff: 'Экзамен', approx: true, materials: 'Бумага А2/А3, карандаши HB–6B, клячка.', steps: ['Построить всю постановку с учётом плоскостей.', 'Разделить предметы по тону и материальности.', 'Выполнить финальное обобщение.'], tip: 'Сравнивайте самую светлую часть тёмного предмета с тенью светлого.' },
+
+      // Модуль 5
+      { id: 19, moduleId: 5, title: 'Архитектурные обломы и детали', bookPages: '117–128', pdfStart: 59, pdfEnd: 64, minutes: 90, diff: 'Сложный', approx: true, materials: 'Бумага А3, карандаши HB–3B.', steps: ['Разобрать профили архитектурных обломов.', 'Построить детали в угловой перспективе.', 'Проработать светотень.'], tip: 'Толщина и чистота граней определяют характер гипсового рельефа.' },
+      { id: 20, moduleId: 5, title: 'Розетка и рельефный орнамент', bookPages: '129–142', pdfStart: 65, pdfEnd: 71, minutes: 120, diff: 'Сложный', approx: true, materials: 'Бумага А3, карандаши HB–3B, клячка.', steps: ['Построить плинт и диагонали симметрии.', 'Обобщить форму листьев простыми массами.', 'Выявить глубину рельефа тоном.'], tip: 'Не теряйте единую плоскость плинта за мелкими деталями.' },
+      { id: 21, moduleId: 5, title: 'Капитель (дорическая / ионическая)', bookPages: '143–158', pdfStart: 72, pdfEnd: 79, minutes: 150, diff: 'Экзамен', approx: true, materials: 'Бумага А2/А3, карандаши HB–4B, клячка.', steps: ['Выстроить ось и квадрат абаки.', 'Вписать эллипсы эхина и шейки колонны.', 'Выявить объём и архитектурные тени.'], tip: 'Особое внимание уделите согласованности квадрата абаки и окружности эхина.' },
+      { id: 22, moduleId: 5, title: 'Интерьер (1 и 2 точки схода)', bookPages: '159–174', pdfStart: 80, pdfEnd: 87, minutes: 150, diff: 'Экзамен', approx: true, materials: 'Бумага А3/А2, карандаши HB–3B.', steps: ['Задать линию горизонта и точки схода.', 'Выстроить стены, пол, потолок и проёмы.', 'Вписать мебель и световой поток.'], tip: 'Вертикальные линии стен и углов всегда параллельны краю листа.' },
+      { id: 23, moduleId: 5, title: 'Экстерьер и архитектурная перспектива', bookPages: '175–190', pdfStart: 88, pdfEnd: 95, minutes: 150, diff: 'Экзамен', approx: true, materials: 'Бумага А3/А2, карандаши HB–4B.', steps: ['Определить композицию улицы/здания.', 'Построить крупные объёмы в перспективе.', 'Передать воздушную перспективу тоном.'], tip: 'Дальние планы делайте мягче и слабее по контрасту, чем передний.' },
+
+      // Модуль 6
+      { id: 24, moduleId: 6, title: 'Анатомия головы: базовые массивы', bookPages: '191–204', pdfStart: 96, pdfEnd: 102, minutes: 60, diff: 'Сложный', approx: true, materials: 'Бумага А3, карандаши HB–2B.', steps: ['Разделить голову на мозговой и лицевой отделы.', 'Нанести осевую линию и парные горизонтали.', 'Проверить пропорции в разных ракурсах.'], tip: 'Думайте о голове как о сложном многограннике в пространстве.' },
+      { id: 25, moduleId: 6, title: 'Череп человека (фас и профиль)', bookPages: '205–220', pdfStart: 103, pdfEnd: 110, minutes: 120, diff: 'Сложный', approx: true, materials: 'Бумага А3, карандаши HB–3B, клячка.', steps: ['Выстроить оси и основные массы черепа.', 'Уточнить глазницы, скулы, носовое отверстие и челюсти.', 'Проработать большие плоскости тоном.'], tip: 'Череп — главный каркас, который определяет все формы портрета.' },
+      { id: 26, moduleId: 6, title: 'Обрубовка головы (конструктивная схема)', bookPages: '221–234', pdfStart: 111, pdfEnd: 117, minutes: 120, diff: 'Сложный', approx: true, materials: 'Бумага А3, карандаши HB–4B, клячка.', steps: ['Построить симметричные грани обрубовки.', 'Чётко отделить переднюю и боковые плоскости.', 'Проложить тон по граням.'], tip: 'Почувствуйте момент перелома формы от света к тени.' },
+      { id: 27, moduleId: 6, title: 'Мышцы головы и шеи', bookPages: '235–248', pdfStart: 118, pdfEnd: 124, minutes: 90, diff: 'Сложный', approx: true, materials: 'Бумага А3, карандаши HB–3B.', steps: ['Нанести схему крепления основных мышц.', 'Разобрать грудино-ключично-сосцевидную мышцу шеи.', 'Обобщить объём лёгким тоном.'], tip: 'Знание точек крепления мышц спасает от «надувных» лиц.' },
+
+      // Модуль 7
+      { id: 28, moduleId: 7, title: 'Конструкция глаза', bookPages: '249–262', pdfStart: 125, pdfEnd: 131, minutes: 90, diff: 'Сложный', approx: true, materials: 'Бумага А3/А4, карандаши HB–3B, клячка.', steps: ['Наметить глазничную впадину и сферу глазного яблока.', 'Построить веки с учётом их толщины.', 'Проработать тени под надбровьем.'], tip: 'Веки всегда облегают шар глазного яблока.' },
+      { id: 29, moduleId: 7, title: 'Конструкция носа и его основания', bookPages: '263–278', pdfStart: 132, pdfEnd: 139, minutes: 90, diff: 'Сложный', approx: true, materials: 'Бумага А3/А4, карандаши HB–3B, клячка.', steps: ['Построить базовую призму носа.', 'Уточнить крылья, кончик и нижнюю плоскость.', 'Выявить объём светотенью.'], tip: 'Нижняя плоскость носа почти всегда находится в тени.' },
+      { id: 30, moduleId: 7, title: 'Конструкция губ и нижней части лица', bookPages: '279–292', pdfStart: 140, pdfEnd: 146, minutes: 90, diff: 'Сложный', approx: true, materials: 'Бумага А3/А4, карандаши HB–3B, клячка.', steps: ['Учитывать цилиндр челюсти при построении рта.', 'Наметить линию смыкания и ось.', 'Проработать тон верхней и нижней губы.'], tip: 'Избегайте жёсткой плоской обводки контура губ.' },
+      { id: 31, moduleId: 7, title: 'Конструкция ушной раковины', bookPages: '293–304', pdfStart: 147, pdfEnd: 152, minutes: 75, diff: 'Сложный', approx: true, materials: 'Бумага А3/А4, карандаши HB–3B, клячка.', steps: ['Наметить овал и наклон уха.', 'Выстроить завиток, противозавиток, козелок и мочку.', 'Разобрать глубину раковины тоном.'], tip: 'Ухо наклонено параллельно оси спинки носа.' },
+
+      // Модуль 8
+      { id: 32, moduleId: 8, title: 'Гипсовая античная голова', bookPages: '305–322', pdfStart: 153, pdfEnd: 161, minutes: 180, diff: 'Экзамен', approx: true, materials: 'Бумага А2/А3, карандаши HB–4B, клячка.', steps: ['Закомпоновать голову и шею в листе.', 'Построить крестовину и парные детали.', 'Набрать большие тональные отношения.'], tip: 'Проверяйте парные точки (глаза, скулы, углы рта) по наклонным линиям.' },
+      { id: 33, moduleId: 8, title: 'Голова Давида: конструктивный и тональный разбор', bookPages: '323–342', pdfStart: 162, pdfEnd: 171, minutes: 210, diff: 'Экзамен', approx: true, materials: 'Бумага А2, карандаши HB–6B, клячка.', steps: ['Построить крупный характер лица и массы волос.', 'Выявить контраст светотени.', 'Довести детали до цельности.'], tip: 'Крупные пряди волос лепите как объёмные цилиндрические формы.' },
+      { id: 34, moduleId: 8, title: 'Голова натурщика (поворот 3/4)', bookPages: '343–362', pdfStart: 172, pdfEnd: 181, minutes: 180, diff: 'Экзамен', approx: true, materials: 'Бумага А2/А3, карандаши HB–6B, клячка.', steps: ['Уловить индивидуальный характер и сходство.', 'Построить форму с учётом поворота 3/4.', 'Передать мягкость живой кожи и объём.'], tip: 'В повороте 3/4 дальняя сторона лица заметно сокращается.' },
+      { id: 35, moduleId: 8, title: 'Портрет в сложном ракурсе', bookPages: '363–380', pdfStart: 182, pdfEnd: 190, minutes: 180, diff: 'Экзамен', approx: true, materials: 'Бумага А2/А3, карандаши HB–6B, клячка.', steps: ['Проверить линию горизонта и ракурс головы.', 'Согласовать перспективу всех парных черт.', 'Завершить тональную моделировку.'], tip: 'В ракурсе снизу и сверху линии глаз, носа и губ выгибаются дугами.' },
+      { id: 36, moduleId: 8, title: 'Портрет с плечевым поясом', bookPages: '381–394', pdfStart: 191, pdfEnd: 197, minutes: 210, diff: 'Экзамен', approx: true, materials: 'Бумага А2, карандаши HB–6B, клячка.', steps: ['Закомпоновать голову, шею и плечевой пояс.', 'Связать посадку головы с ключицами и грудиной.', 'Обобщить свет, тон и фон.'], tip: 'Голова всегда должна уверенно «сидеть» на шее и плечах.' },
+
+      // Модуль 9
+      { id: 37, moduleId: 9, title: 'Скелет и пропорции фигуры человека', bookPages: '395–410', pdfStart: 198, pdfEnd: 205, minutes: 120, diff: 'Экзамен', approx: true, materials: 'Бумага А3/А2, карандаши HB–3B.', steps: ['Вычертить пропорции 7,5–8 голов.', 'Построить грудную клетку и таз как объёмы.', 'Отметить главные суставы.'], tip: 'Начинайте рисунок фигуры с оси равновесия и крупных масс торса.' },
+      { id: 38, moduleId: 9, title: 'Мышцы туловища, спины и пояса', bookPages: '411–426', pdfStart: 206, pdfEnd: 213, minutes: 120, diff: 'Экзамен', approx: true, materials: 'Бумага А3/А2, карандаши HB–3B.', steps: ['Изучить главные мышечные группы торса и спины.', 'Связать их с костными ориентирами.', 'Показать объём лёгким тоном.'], tip: 'Опирайтесь на симметрию ключиц, лопаток и гребней таза.' },
+      { id: 39, moduleId: 9, title: 'Кисти рук и стопы', bookPages: '427–440', pdfStart: 214, pdfEnd: 220, minutes: 120, diff: 'Экзамен', approx: true, materials: 'Бумага А3, карандаши HB–3B.', steps: ['Выстроить кисть через клин/призму ладони.', 'Нарисовать стопу с опорой на плоскость.', 'Уточнить ритм фаланг и суставов.'], tip: 'Проверяйте общую дугу костяшек и фаланг.' },
+      { id: 40, moduleId: 9, title: 'Контрапост и постановка на плоскости', bookPages: '441–454', pdfStart: 221, pdfEnd: 227, minutes: 150, diff: 'Экзамен', approx: true, materials: 'Бумага А2/А3, карандаши HB–4B.', steps: ['Провести линию отвеса от ярёмной впадины к опорной стопе.', 'Задать противоположный наклон осей плеч и таза.', 'Убедиться в равновесии фигуры.'], tip: 'Если отвес падает мимо опорной стопы — фигура «падает».' },
+      { id: 41, moduleId: 9, title: 'Обнажённая фигура (длительная постановка 4 ч)', bookPages: '455–468', pdfStart: 228, pdfEnd: 234, minutes: 240, diff: 'Экзамен', approx: true, materials: 'Бумага А2, карандаши HB–6B, клячка.', steps: ['Проверить равновесие, пропорции и анатомию.', 'Разложить большие массы света и тени.', 'Проработать пластику и обобщить всю фигуру.'], tip: 'Почаще отходите от рисунка на 2–3 метра, чтобы видеть целое.' },
+      { id: 42, moduleId: 9, title: 'Итоговая экзаменационная постановка (4 ч)', bookPages: '469–480', pdfStart: 235, pdfEnd: 239, minutes: 240, diff: 'Финал', approx: true, materials: 'Бумага А2, карандаши HB–6B, клячка.', steps: ['Пройти все 6 этапов академического рисунка.', 'Сохранить чистоту конструкции и глубину тона.', 'Подвести итог всему курсу!'], tip: 'Финальная работа — проверка всего, чему вы научились на протяжении 42 уроков.' }
+    ];
+
+    /* =========================================================================
+       2. СОСТОЯНИЕ, БЕЗОПАСНЫЙ localStorage И IndexedDB С ТАЙМАУТОМ 4000ms
+       ========================================================================= */
+    const STORAGE_KEY = 'academy_li_v2_state';
+    const IDB_NAME = 'academy_li_v2_idb';
+    const IDB_TIMEOUT_MS = 4000;
+
+    const DEFAULT_STATE = {
+      theme: 'light',
+      freeMode: false,
+      pdfOffset: 0,
+      xp: 0,
+      gems: 0,          // старт с 0
+      freezes: 0,       // старт с 0
+      streak: { count: 0, best: 0, lastDate: null },
+      activity: {},     // 'YYYY-MM-DD': count
+      lessons: {},      // { [id]: { bestScore, stars, rewardedFirst, rewardedMaster, note, checklist:{}, timeLeft, photoId, attempts:[] } }
+      collapsedModules: {}
+    };
+
+    let storageAvailable = true;
+    let idbStatus = 'checking'; // 'ok' | 'limited' | 'checking'
+    let memoryPhotoMap = {};    // fallback в память вкладки, если IDB недоступен
+
+    // Глобальный мастер-буфер PDF в памяти вкладки
+    window.__pdfMasterBytes = null;
+    let pdfBlobUrl = null;
+    let pdfDoc = null;
+    let pdfTotalPages = 0;
+    let pdfCurrentPage = 1;
+    let pdfScale = 1.15;
+    let pdfSpread = false;      // 1 или 2 страницы рядом
+    let pdfInverted = false;
+    let pdfEngine = 'pdfjs';    // 'pdfjs' | 'native' | 'link'
+    let pdfNativeMode = 'object'; // 'object' | 'iframe'
+    let pdfActiveLessonId = null;
+    let pdfFileName = '';
+    let pdfSizeMB = '';
+    let pdfSaveMessage = '';
+    let pdfPendingOpenLessonId = null;
+
+    let activeLessonId = null;
+    let timerInterval = null;
+    let timerRunning = false;
+    let confirmCallback = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(DEFAULT_STATE);
+        const parsed = JSON.parse(raw);
+        return {
+          ...structuredClone(DEFAULT_STATE),
+          ...parsed,
+          streak: { ...DEFAULT_STATE.streak, ...(parsed.streak || {}) },
+          activity: parsed.activity || {},
+          lessons: parsed.lessons || {},
+          collapsedModules: parsed.collapsedModules || {}
+        };
+      } catch (e) {
+        storageAvailable = false;
+        return structuredClone(DEFAULT_STATE);
+      }
+    }
+
+    let state = loadState();
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        storageAvailable = true;
+      } catch (e) {
+        storageAvailable = false;
+      }
+    }
+
+    function withTimeout(promise, ms = IDB_TIMEOUT_MS, label = 'IDB') {
+      let timerId;
+      const timeout = new Promise((_, reject) => {
+        timerId = setTimeout(() => reject(new Error(`${label} timeout (${ms}ms)`)), ms);
+      });
+      return Promise.race([promise, timeout]).finally(() => clearTimeout(timerId));
+    }
+
+    function openIdbSafe() {
+      return withTimeout(new Promise((resolve, reject) => {
+        try {
+          if (!('indexedDB' in window) || !window.indexedDB) {
+            return reject(new Error('IndexedDB unavailable'));
+          }
+          const req = window.indexedDB.open(IDB_NAME, 1);
+          req.onupgradeneeded = (e) => {
+            const db = e.target.result;
+            if (!db.objectStoreNames.contains('files')) db.createObjectStore('files');
+            if (!db.objectStoreNames.contains('photos')) db.createObjectStore('photos');
+          };
+          req.onsuccess = (e) => resolve(e.target.result);
+          req.onerror = () => reject(req.error || new Error('IDB open error'));
+          req.onblocked = () => reject(new Error('IDB blocked'));
+        } catch (err) {
+          reject(err);
+        }
+      }), IDB_TIMEOUT_MS, 'IDB.open');
+    }
+
+    async function idbPutSafe(storeName, key, value) {
+      try {
+        const db = await openIdbSafe();
+        await withTimeout(new Promise((resolve, reject) => {
+          const tx = db.transaction(storeName, 'readwrite');
+          tx.objectStore(storeName).put(value, key);
+          tx.oncomplete = () => resolve(true);
+          tx.onerror = () => reject(tx.error || new Error('IDB put error'));
+        }), IDB_TIMEOUT_MS, 'IDB.put');
+        idbStatus = 'ok';
+        return true;
+      } catch (e) {
+        idbStatus = 'limited';
+        return false;
+      }
+    }
+
+    async function idbGetSafe(storeName, key) {
+      try {
+        const db = await openIdbSafe();
+        const res = await withTimeout(new Promise((resolve, reject) => {
+          const tx = db.transaction(storeName, 'readonly');
+          const req = tx.objectStore(storeName).get(key);
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => reject(req.error || new Error('IDB get error'));
+        }), IDB_TIMEOUT_MS, 'IDB.get');
+        idbStatus = 'ok';
+        return res;
+      } catch (e) {
+        idbStatus = 'limited';
+        return null;
+      }
+    }
+
+    async function idbDeleteSafe(storeName, key) {
+      try {
+        const db = await openIdbSafe();
+        await withTimeout(new Promise((resolve, reject) => {
+          const tx = db.transaction(storeName, 'readwrite');
+          tx.objectStore(storeName).delete(key);
+          tx.oncomplete = () => resolve(true);
+          tx.onerror = () => reject(tx.error || new Error('IDB delete error'));
+        }), IDB_TIMEOUT_MS, 'IDB.delete');
+        idbStatus = 'ok';
+        return true;
+      } catch (e) {
+        idbStatus = 'limited';
+        return false;
+      }
+    }
+
+    /* =========================================================================
+       3. ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ, МОДАЛКИ, CONFIRM, ТОСТЫ
+       ========================================================================= */
+    function getLessonState(id) {
+      if (!state.lessons[id]) {
+        state.lessons[id] = {
+          bestScore: null,
+          stars: 0,
+          rewardedFirst: false,
+          rewardedMaster: false,
+          note: '',
+          checklist: {},
+          timeLeft: null,
+          photoId: null,
+          attempts: []
+        };
+      }
+      return state.lessons[id];
+    }
+
+    function scoreToStars(score) {
+      if (score >= 85) return 3;
+      if (score >= 70) return 2;
+      if (score >= 50) return 1;
+      return 0;
+    }
+
+    function isUnlocked(lesson) {
+      if (state.freeMode) return true;
+      if (lesson.id === 1) return true;
+      return getLessonState(lesson.id - 1).stars >= 1;
+    }
+
+    function getAdjustedPdfRange(lesson) {
+      const off = Number(state.pdfOffset) || 0;
+      const start = Math.max(1, lesson.pdfStart + off);
+      const end = Math.max(start, lesson.pdfEnd + off);
+      return { start, end };
+    }
+
+    function getTodayStr() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function recordActivity() {
+      const today = getTodayStr();
+      state.activity[today] = (state.activity[today] || 0) + 1;
+      if (state.streak.lastDate !== today) {
+        const y = new Date();
+        y.setDate(y.getDate() - 1);
+        const yStr = `${y.getFullYear()}-${String(y.getMonth() + 1).padStart(2, '0')}-${String(y.getDate()).padStart(2, '0')}`;
+        if (state.streak.lastDate === yStr) {
+          state.streak.count += 1;
+        } else {
+          state.streak.count = 1;
+        }
+        state.streak.lastDate = today;
+        if (state.streak.count > state.streak.best) state.streak.best = state.streak.count;
+        if (state.streak.count % 7 === 0) {
+          state.xp += 50;
+          showToast('🔥 7 дней подряд! Бонус +50 XP', 'success');
+        }
+      }
+    }
+
+    function escapeHtml(s) {
+      return String(s || '').replace(/[&<>"']/g, ch => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      })[ch]);
+    }
+
+    function starsSvg(count, size = 16) {
+      let out = '';
+      for (let i = 1; i <= 3; i++) {
+        const fill = i <= count ? '#FFC800' : 'var(--border-strong)';
+        out += `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="${fill}" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>`;
+      }
+      return out;
+    }
+
+    function showToast(msg, type = 'info') {
+      const box = document.getElementById('toastContainer');
+      const el = document.createElement('div');
+      el.className = `toast ${type === 'success' ? 'toast-success' : type === 'warn' ? 'toast-warn' : type === 'error' ? 'toast-error' : ''}`;
+      el.textContent = msg;
+      box.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.25s ease';
+        setTimeout(() => el.remove(), 260);
+      }, 2800);
+    }
+
+    function syncBodyScroll() {
+      const anyOpen = !!document.querySelector('.modal.open');
+      document.body.classList.toggle('modal-open', anyOpen);
+    }
+
+    function openModal(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.add('open');
+      syncBodyScroll();
+    }
+
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.remove('open');
+      if (id === 'pdfModal') {
+        // Обязательно очищаем object/iframe, чтобы ничего не перехватывало клики/фокус
+        const vp = document.getElementById('pdfViewport');
+        if (vp) vp.innerHTML = '';
+      }
+      syncBodyScroll();
+    }
+
+    // Кастомное окно подтверждения (НИКАКИХ window.confirm / window.alert)
+    function showConfirm({ icon = '⚠️', title = 'Подтвердите действие', text = '', confirmText = 'Подтвердить', cancelText = 'Отмена', variant = 'danger', onConfirm }) {
+      document.getElementById('confirmIcon').textContent = icon;
+      document.getElementById('confirmTitle').textContent = title;
+      document.getElementById('confirmText').textContent = text;
+      const okBtn = document.getElementById('confirmOkBtn');
+      const cancelBtn = document.getElementById('confirmCancelBtn');
+      okBtn.textContent = confirmText;
+      cancelBtn.textContent = cancelText;
+      okBtn.className = `btn ${variant === 'danger' ? 'btn-red' : variant === 'warn' ? 'btn-orange' : 'btn-green'}`;
+      confirmCallback = onConfirm || null;
+      openModal('confirmModal');
+    }
+
+    function closeConfirm() {
+      confirmCallback = null;
+      closeModal('confirmModal');
+    }
+
+    function playBeep() {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const now = ctx.currentTime;
+        [523.25, 659.25, 783.99].forEach((freq, i) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.frequency.setValueAtTime(freq, now + i * 0.12);
+          gain.gain.setValueAtTime(0.001, now + i * 0.12);
+          gain.gain.exponentialRampToValueAtTime(0.14, now + i * 0.12 + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.12 + 0.3);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + i * 0.12);
+          osc.stop(now + i * 0.12 + 0.32);
+        });
+      } catch (e) {}
+    }
+
+    /* =========================================================================
+       4. ДИАГНОСТИКА СРЕДЫ
+       ========================================================================= */
+    function getEnvDiag() {
+      const proto = window.location.protocol === 'file:' ? 'file://' : window.location.protocol === 'https:' ? 'https://' : window.location.protocol;
+      const pdfjsReady = typeof window.pdfjsLib !== 'undefined' && typeof window.pdfjsLib.getDocument === 'function';
+      return {
+        proto,
+        pdfjsReady,
+        workerInline: !!window.pdfjsWorker,
+        idb: idbStatus === 'ok' ? 'OK' : 'ограничен',
+        ls: storageAvailable ? 'OK' : 'ограничен'
+      };
+    }
+
+    function renderDiagStrip(targetEl) {
+      if (!targetEl) return;
+      const d = getEnvDiag();
+      targetEl.innerHTML = `
+        <span class="diag-chip">Среда: ${d.proto}</span>
+        <span class="diag-chip ${d.pdfjsReady ? 'diag-ok' : 'diag-warn'}">PDF.js: ${d.pdfjsReady ? 'готов' : 'офлайн'}</span>
+        <span class="diag-chip ${d.idb === 'OK' ? 'diag-ok' : 'diag-warn'}">IndexedDB: ${d.idb}</span>
+        <span class="diag-chip ${d.ls === 'OK' ? 'diag-ok' : 'diag-warn'}">localStorage: ${d.ls}</span>
+      `;
+    }
+
+    /* =========================================================================
+       5. ЖЕЛЕЗОБЕТОННАЯ ЗАГРУЗКА И 3-УРОВНЕВЫЙ ПРОСМОТР PDF
+       ========================================================================= */
+    function revokePdfBlobUrl() {
+      if (pdfBlobUrl) {
+        try { URL.revokeObjectURL(pdfBlobUrl); } catch (e) {}
+        pdfBlobUrl = null;
+      }
+    }
+
+    function ensurePdfBlobUrl() {
+      if (!window.__pdfMasterBytes) return null;
+      if (!pdfBlobUrl) {
+        const blob = new Blob([window.__pdfMasterBytes], { type: 'application/pdf' });
+        pdfBlobUrl = URL.createObjectURL(blob);
+      }
+      return pdfBlobUrl;
+    }
+
+    async function handlePdfFileSelected(e) {
+      const file = e.target.files && e.target.files[0];
+      // Сбрасываем input.value, чтобы тот же файл можно было выбрать повторно
+      e.target.value = '';
+      if (!file) return;
+
+      const isPdf = file.type === 'application/pdf' || /\.pdf$/i.test(file.name);
+      if (!isPdf) {
+        showToast('Пожалуйста, выберите файл с расширением .pdf', 'error');
+        return;
+      }
+
+      pdfFileName = file.name;
+      pdfSizeMB = (file.size / (1024 * 1024)).toFixed(1);
+      showToast(`Чтение PDF (${pdfSizeMB} МБ)...`, 'info');
+
+      try {
+        const arrayBuffer = await file.arrayBuffer();
+        const masterBytes = new Uint8Array(arrayBuffer);
+        window.__pdfMasterBytes = masterBytes;
+        revokePdfBlobUrl();
+        ensurePdfBlobUrl();
+        pdfDoc = null;
+
+        // Пытаемся сохранить в IndexedDB с таймаутом 4000ms (не блокируем UI!)
+        const saved = await idbPutSafe('files', 'course_pdf', {
+          name: file.name,
+          sizeMB: pdfSizeMB,
+          bytes: masterBytes
+        });
+
+        if (saved) {
+          pdfSaveMessage = `PDF сохранён в браузере (${pdfSizeMB} МБ)`;
+          showToast(pdfSaveMessage, 'success');
+        } else {
+          pdfSaveMessage = `PDF загружен в память вкладки (хранилище заблокировано этой средой — откройте файл напрямую в браузере для постоянного сохранения)`;
+          showToast('PDF загружен в память вкладки', 'warn');
+        }
+
+        renderHeaderAndBanner();
+        await initPdfDocumentIfPossible();
+
+        if (pdfPendingOpenLessonId !== null) {
+          const targetId = pdfPendingOpenLessonId;
+          pdfPendingOpenLessonId = null;
+          openPdfModal(targetId);
+        } else if (document.getElementById('pdfModal').classList.contains('open')) {
+          renderPdfCurrentView();
+        }
+      } catch (err) {
+        showToast('Ошибка чтения PDF: ' + (err.message || err), 'error');
+      }
+    }
+
+    async function initPdfDocumentIfPossible() {
+      if (!window.__pdfMasterBytes) return false;
+      if (typeof window.pdfjsLib === 'undefined' || typeof window.pdfjsLib.getDocument !== 'function') {
+        pdfEngine = 'native';
+        return false;
+      }
+
+      try {
+        // Если worker уже зарегистрирован через <script>, PDF.js использует inline fake-worker
+        // без CORS. workerSrc указываем ТОЛЬКО если !window.pdfjsWorker и протокол http/https.
+        if (!window.pdfjsWorker && (window.location.protocol === 'http:' || window.location.protocol === 'https:')) {
+          window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+        }
+
+        // ВАЖНО: передаём КОПИЮ буфера masterBytes.slice(0), чтобы PDF.js не обнулил мастер-буфер
+        const loadingTask = window.pdfjsLib.getDocument({
+          data: window.__pdfMasterBytes.slice(0),
+          isEvalSupported: false
+        });
+        pdfDoc = await withTimeout(loadingTask.promise, 12000, 'PDF.js getDocument');
+        pdfTotalPages = pdfDoc.numPages || 239;
+        pdfEngine = 'pdfjs';
+        return true;
+      } catch (err) {
+        pdfDoc = null;
+        pdfEngine = 'native';
+        showToast('PDF.js не смог открыть файл — переключение на встроенный просмотрщик', 'warn');
+        return false;
+      }
+    }
+
+    async function tryLoadPdfFromIDBOnStart() {
+      const rec = await idbGetSafe('files', 'course_pdf');
+      if (rec && rec.bytes) {
+        window.__pdfMasterBytes = rec.bytes instanceof Uint8Array ? rec.bytes : new Uint8Array(rec.bytes);
+        pdfFileName = rec.name || 'Учебник Н. Г. Ли.pdf';
+        pdfSizeMB = rec.sizeMB || (window.__pdfMasterBytes.byteLength / (1024 * 1024)).toFixed(1);
+        pdfSaveMessage = `PDF сохранён в браузере (${pdfSizeMB} МБ)`;
+        ensurePdfBlobUrl();
+        await initPdfDocumentIfPossible();
+        renderHeaderAndBanner();
+      } else {
+        renderHeaderAndBanner();
+      }
+    }
+
+    function openPdfModal(lessonId = null) {
+      pdfActiveLessonId = lessonId;
+      const lesson = lessonId ? LESSONS.find(l => l.id === lessonId) : null;
+
+      if (lesson) {
+        const range = getAdjustedPdfRange(lesson);
+        pdfCurrentPage = range.start;
+        document.getElementById('pdfModalTitle').textContent = `Урок ${lesson.id}: ${lesson.title}`;
+        document.getElementById('pdfJumpLessonBtn').style.display = 'inline-flex';
+      } else {
+        document.getElementById('pdfModalTitle').textContent = pdfFileName || 'Учебник Н. Г. Ли';
+        document.getElementById('pdfJumpLessonBtn').style.display = 'none';
+      }
+
+      document.getElementById('pdfOffsetVal').textContent = state.pdfOffset > 0 ? `+${state.pdfOffset}` : String(state.pdfOffset);
+      document.getElementById('pdfDeleteBtn').style.display = window.__pdfMasterBytes ? 'inline-flex' : 'none';
+      renderDiagStrip(document.getElementById('pdfDiagStrip'));
+
+      openModal('pdfModal');
+      renderPdfCurrentView();
+    }
+
+    function updatePdfHeaderControls() {
+      document.getElementById('pdfTotalPages').textContent = pdfTotalPages || (window.__pdfMasterBytes ? '?' : '0');
+      document.getElementById('pdfPageInput').value = pdfCurrentPage;
+      document.getElementById('pdfSpreadBtn').textContent = pdfSpread ? '2 стр.' : '1 стр.';
+      document.getElementById('pdfEngineBtn').textContent =
+        pdfEngine === 'pdfjs' ? 'PDF.js' : pdfEngine === 'native' ? (pdfNativeMode === 'object' ? 'Object' : 'Iframe') : 'Ссылка';
+      document.getElementById('pdfModalSubtitle').textContent = window.__pdfMasterBytes
+        ? `${pdfFileName} (${pdfSizeMB} МБ) • ${pdfSaveMessage}`
+        : 'PDF ещё не загружен';
+      document.getElementById('pdfDeleteBtn').style.display = window.__pdfMasterBytes ? 'inline-flex' : 'none';
+      renderDiagStrip(document.getElementById('pdfDiagStrip'));
+    }
+
+    async function renderPdfCurrentView() {
+      const vp = document.getElementById('pdfViewport');
+      updatePdfHeaderControls();
+
+      if (!window.__pdfMasterBytes) {
+        const lesson = pdfActiveLessonId ? LESSONS.find(l => l.id === pdfActiveLessonId) : null;
+        const range = lesson ? getAdjustedPdfRange(lesson) : null;
+        vp.innerHTML = `
+          <div class="card" style="max-width:480px; width:100%; text-align:center; margin-top:40px; color:var(--text);">
+            <div style="font-size:40px; margin-bottom:8px;">📄</div>
+            <h3 style="margin:0 0 8px; font-weight:900;">Загрузите PDF-файл учебника Н. Г. Ли</h3>
+            <p style="margin:0 0 14px; font-size:13px; color:var(--text-muted); font-weight:700;">
+              ${lesson ? `После загрузки сразу откроется урок ${lesson.id} (стр. PDF ${range.start}–${range.end}, кн. ${lesson.bookPages}).` : 'Файл обрабатывается локально в браузере и никуда не отправляется.'}
+            </p>
+            <button type="button" class="btn btn-green btn-lg" id="pdfEmptyChooseBtn">Выбрать PDF-файл</button>
+          </div>
+        `;
+        document.getElementById('pdfEmptyChooseBtn').onclick = () => {
+          pdfPendingOpenLessonId = pdfActiveLessonId;
+          document.getElementById('pdfFileInput').click();
+        };
+        return;
+      }
+
+      // Уровень C: ссылка «Открыть PDF в новой вкладке»
+      if (pdfEngine === 'link') {
+        const url = ensurePdfBlobUrl();
+        const lesson = pdfActiveLessonId ? LESSONS.find(l => l.id === pdfActiveLessonId) : null;
+        const range = lesson ? getAdjustedPdfRange(lesson) : null;
+        vp.innerHTML = `
+          <div class="card" style="max-width:520px; width:100%; text-align:center; margin-top:32px; color:var(--text);">
+            <div style="font-size:36px; margin-bottom:8px;">🔗</div>
+            <h3 style="margin:0 0 8px; font-weight:900;">Открыть PDF в новой вкладке</h3>
+            <p style="margin:0 0 14px; font-size:13px; color:var(--text-muted); font-weight:700;">
+              ${lesson ? `Нужные страницы для урока ${lesson.id}: PDF стр. ${range.start}–${range.end} (книга: ${lesson.bookPages}).` : `Текущая страница: ${pdfCurrentPage}.`}
+            </p>
+            <a href="${url}#page=${pdfCurrentPage}" target="_blank" rel="noopener" class="btn btn-blue btn-lg">Открыть PDF в новой вкладке</a>
+          </div>
+        `;
+        return;
+      }
+
+      // Уровень B: нативный просмотрщик (<object> / <iframe>)
+      if (pdfEngine === 'native' || !pdfDoc) {
+        const url = ensurePdfBlobUrl();
+        if (pdfNativeMode === 'object') {
+          vp.innerHTML = `
+            <div style="width:100%; display:flex; justify-content:flex-end; margin-bottom:6px;">
+              <button type="button" class="btn btn-surface btn-sm" id="btnSwitchIframeFallback">Не отображается? Переключить на iframe</button>
+            </div>
+            <object type="application/pdf" data="${url}#page=${pdfCurrentPage}" class="pdf-native-box">
+              <div class="card" style="text-align:center; color:var(--text); margin-top:20px;">
+                <p style="font-weight:800;">Встроенный просмотрщик &lt;object&gt; недоступен в этой среде.</p>
+                <a href="${url}#page=${pdfCurrentPage}" target="_blank" rel="noopener" class="btn btn-blue">Открыть PDF в новой вкладке</a>
+              </div>
+            </object>
+          `;
+          document.getElementById('btnSwitchIframeFallback').onclick = () => {
+            pdfNativeMode = 'iframe';
+            renderPdfCurrentView();
+          };
+        } else {
+          vp.innerHTML = `<iframe src="${url}#page=${pdfCurrentPage}" class="pdf-native-box" title="PDF учебник"></iframe>`;
+        }
+        return;
+      }
+
+      // Уровень A: PDF.js рендер 1 или 2 соседних страниц
+      vp.innerHTML = `<div style="color:#CBD5E1; font-weight:800; padding:24px;">Рендеринг страницы ${pdfCurrentPage}...</div>`;
+      try {
+        const pages = [pdfCurrentPage];
+        if (pdfSpread && pdfCurrentPage + 1 <= pdfTotalPages) pages.push(pdfCurrentPage + 1);
+
+        const wrap = document.createElement('div');
+        wrap.className = 'pdf-canvas-wrap';
+
+        for (const pNum of pages) {
+          const page = await pdfDoc.getPage(pNum);
+          const viewport = page.getViewport({ scale: pdfScale });
+          const canvas = document.createElement('canvas');
+          canvas.className = `pdf-page-canvas ${pdfInverted ? 'inverted' : ''}`;
+          canvas.width = Math.floor(viewport.width);
+          canvas.height = Math.floor(viewport.height);
+          const ctx = canvas.getContext('2d');
+          await page.render({ canvasContext: ctx, viewport }).promise;
+          wrap.appendChild(canvas);
+        }
+
+        vp.innerHTML = '';
+        vp.appendChild(wrap);
+      } catch (err) {
+        vp.innerHTML = `
+          <div class="card" style="max-width:480px; width:100%; text-align:center; color:var(--text);">
+            <h3 style="margin:0 0 8px;">Ошибка рендера PDF.js</h3>
+            <p style="font-size:13px; color:var(--text-muted);">${escapeHtml(err.message || err)}</p>
+            <button type="button" class="btn btn-blue" id="btnFallbackNativeNow">Включить встроенный просмотрщик</button>
+          </div>
+        `;
+        document.getElementById('btnFallbackNativeNow').onclick = () => {
+          pdfEngine = 'native';
+          renderPdfCurrentView();
+        };
+      }
+    }
+
+    /* =========================================================================
+       6. РЕНДЕР ОСНОВНОГО ИНТЕРФЕЙСА (ШАПКА, БАННЕР, 9 МОДУЛЕЙ / 42 УРОКА)
+       ========================================================================= */
+    function renderHeaderAndBanner() {
+      const passedCount = LESSONS.filter(l => getLessonState(l.id).stars >= 1).length;
+      const totalStars = LESSONS.reduce((s, l) => s + (getLessonState(l.id).stars || 0), 0);
+
+      document.getElementById('headerProgressSub').textContent = `${passedCount} / 42 уроков`;
+      document.getElementById('statStreak').textContent = state.streak.count;
+      document.getElementById('statGems').textContent = state.gems;
+      document.getElementById('statXp').textContent = state.xp;
+      document.getElementById('statStars').textContent = `${totalStars} / 126`;
+      document.getElementById('pdfStatusHeaderLabel').textContent = window.__pdfMasterBytes ? 'PDF ✓' : 'PDF';
+      document.getElementById('toggleFreeMode').checked = !!state.freeMode;
+
+      const banner = document.getElementById('pdfStatusBanner');
+      if (window.__pdfMasterBytes) {
+        banner.style.display = 'flex';
+        banner.style.alignItems = 'center';
+        banner.style.justifyContent = 'space-between';
+        banner.style.gap = '10px';
+        banner.style.flexWrap = 'wrap';
+        const isOk = idbStatus === 'ok';
+        banner.style.borderColor = isOk ? 'var(--green)' : 'var(--orange)';
+        banner.innerHTML = `
+          <div style="font-size:13px; font-weight:800; color:${isOk ? 'var(--green-dark)' : 'var(--orange-dark)'};">
+            ${escapeHtml(pdfSaveMessage)}
+          </div>
+          <div style="display:flex; gap:8px;">
+            <button type="button" class="btn btn-green btn-sm" id="bannerOpenPdfBtn">Открыть PDF</button>
+          </div>
+        `;
+        document.getElementById('bannerOpenPdfBtn').onclick = () => openPdfModal(null);
+      } else {
+        banner.style.display = 'none';
+      }
+    }
+
+    function renderCourse() {
+      const container = document.getElementById('courseContainer');
+      container.innerHTML = MODULES.map(mod => {
+        const list = LESSONS.filter(l => l.moduleId === mod.id);
+        const passed = list.filter(l => getLessonState(l.id).stars >= 1).length;
+        const stars = list.reduce((s, l) => s + (getLessonState(l.id).stars || 0), 0);
+        const collapsed = !!state.collapsedModules[mod.id];
+
+        return `
+          <section class="module-block">
+            <div class="module-banner" style="background:${mod.color}" data-toggle-mod="${mod.id}">
+              <div>
+                <h2 class="module-banner-title">${mod.title}</h2>
+                <div class="module-banner-sub">${passed} / ${list.length} пройдено • Нажмите, чтобы ${collapsed ? 'развернуть' : 'свернуть'}</div>
+              </div>
+              <div class="module-progress-badge">★ ${stars} / ${list.length * 3}</div>
+            </div>
+
+            ${collapsed ? '' : `
+              <div class="lesson-list">
+                ${list.map(lesson => {
+                  const ls = getLessonState(lesson.id);
+                  const unlocked = isUnlocked(lesson);
+                  const range = getAdjustedPdfRange(lesson);
+                  let cls = 'state-locked';
+                  let statusLabel = 'Заблокирован';
+                  let statusBadge = 'badge';
+                  if (ls.stars === 3) { cls = 'state-mastered'; statusLabel = 'Пройден 3★'; statusBadge = 'badge badge-gold'; }
+                  else if (ls.stars >= 1) { cls = 'state-passed'; statusLabel = `Пройден ${ls.bestScore}/100`; statusBadge = 'badge badge-blue'; }
+                  else if (unlocked) { cls = 'state-available'; statusLabel = 'Доступен'; statusBadge = 'badge badge-green'; }
+
+                  return `
+                    <article class="lesson-card ${cls}">
+                      <div class="lesson-info">
+                        <div class="lesson-meta-top">
+                          <span class="badge">Урок ${lesson.id}</span>
+                          <span class="${statusBadge}">${statusLabel}</span>
+                          <span class="badge">${lesson.diff}</span>
+                          ${lesson.approx ? `<span class="badge badge-orange">стр. ориентир — можно подправить в PDF</span>` : ''}
+                          <span class="stars-row">${starsSvg(ls.stars, 15)}</span>
+                        </div>
+                        <h3 class="lesson-title">${lesson.title}</h3>
+                        <div class="lesson-meta-bottom">
+                          <span>Книга: ${lesson.bookPages}</span>
+                          <span>PDF: ${range.start}–${range.end}</span>
+                          <span>⏱ ${lesson.minutes} мин</span>
+                        </div>
+                      </div>
+                      <div class="lesson-actions">
+                        <button type="button" class="btn btn-surface btn-sm" data-pdf-lesson="${lesson.id}">PDF</button>
+                        <button type="button" class="btn ${ls.stars === 3 ? 'btn-gold' : ls.stars >= 1 ? 'btn-blue' : unlocked ? 'btn-green' : 'btn-surface'} btn-sm"
+                          ${!unlocked ? 'disabled' : ''} data-open-lesson="${lesson.id}">
+                          ${unlocked ? 'Открыть' : 'Закрыт'}
+                        </button>
+                      </div>
+                    </article>
+                  `;
+                }).join('')}
+              </div>
+            `}
+          </section>
+        `;
+      }).join('');
+
+      container.querySelectorAll('[data-toggle-mod]').forEach(el => {
+        el.onclick = () => {
+          const mid = Number(el.dataset.toggleMod);
+          state.collapsedModules[mid] = !state.collapsedModules[mid];
+          saveState();
+          renderCourse();
+        };
+      });
+      container.querySelectorAll('[data-open-lesson]').forEach(el => {
+        el.onclick = () => openLessonModal(Number(el.dataset.openLesson));
+      });
+      container.querySelectorAll('[data-pdf-lesson]').forEach(el => {
+        el.onclick = () => openPdfModal(Number(el.dataset.pdfLesson));
+      });
+    }
+
+    /* =========================================================================
+       7. МОДАЛКА УРОКА (ТАЙМЕР, ЗАДАНИЕ, ИИ-ПРОМПТ, ФОТО, ОЦЕНКА 3★)
+       ========================================================================= */
+    function formatTimer(sec) {
+      const m = Math.floor(Math.max(0, sec) / 60);
+      const s = Math.max(0, sec) % 60;
+      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    function stopTimer() {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
+      timerRunning = false;
+    }
+
+    function requestCloseLesson() {
+      if (timerRunning) {
+        showConfirm({
+          icon: '⏱️',
+          title: 'Таймер идёт!',
+          text: 'Таймер прямо сейчас идёт. Выйти из урока и поставить его на паузу?',
+          confirmText: 'Выйти',
+          cancelText: 'Остаться',
+          variant: 'warn',
+          onConfirm: () => {
+            stopTimer();
+            saveState();
+            closeModal('lessonModal');
+            activeLessonId = null;
+            renderCourse();
+          }
+        });
+      } else {
+        saveState();
+        closeModal('lessonModal');
+        activeLessonId = null;
+        renderCourse();
+      }
+    }
+
+    async function openLessonModal(lessonId) {
+      activeLessonId = lessonId;
+      stopTimer();
+      const lesson = LESSONS.find(l => l.id === lessonId);
+      const ls = getLessonState(lessonId);
+      if (ls.timeLeft === null || ls.timeLeft === undefined) {
+        ls.timeLeft = lesson.minutes * 60;
+      }
+
+      document.getElementById('lessonModalNum').textContent = `Урок ${lesson.id}`;
+      document.getElementById('lessonModalTitle').textContent = lesson.title;
+      document.getElementById('lessonModalStars').innerHTML = starsSvg(ls.stars, 17);
+
+      openModal('lessonModal');
+      await renderLessonModalBody();
+    }
+
+    async function renderLessonModalBody() {
+      const lesson = LESSONS.find(l => l.id === activeLessonId);
+      if (!lesson) return;
+      const ls = getLessonState(lesson.id);
+      const range = getAdjustedPdfRange(lesson);
+      const body = document.getElementById('lessonModalBody');
+
+      // Пытаемся подгрузить фото
+      let photoUrl = null;
+      if (ls.photoId) {
+        if (memoryPhotoMap[ls.photoId]) {
+          photoUrl = memoryPhotoMap[ls.photoId];
+        } else {
+          const rec = await idbGetSafe('photos', ls.photoId);
+          if (rec && rec.dataUrl) {
+            memoryPhotoMap[ls.photoId] = rec.dataUrl;
+            photoUrl = rec.dataUrl;
+          }
+        }
+      }
+
+      const promptText = buildStrictPrompt(lesson, range);
+
+      body.innerHTML = `
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-blue" id="btnLessonOpenPdf">Открыть страницы в PDF (${range.start}–${range.end})</button>
+          <span class="badge" style="padding:6px 10px;">Книга: ${lesson.bookPages}</span>
+          <span class="badge" style="padding:6px 10px;">⏱ ${lesson.minutes} мин</span>
+          ${lesson.approx ? `<span class="badge badge-orange" style="padding:6px 10px;">стр. ориентир — можно подправить в PDF</span>` : ''}
+        </div>
+
+        <!-- Таймер -->
+        <div class="timer-box">
+          <div style="font-size:12px; font-weight:800; color:var(--text-muted);">ТАЙМЕР ПРАКТИКИ</div>
+          <div class="timer-display" id="lessonTimerDisplay">${formatTimer(ls.timeLeft)}</div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-green" id="btnTimerToggle">${timerRunning ? 'Пауза' : 'Старт'}</button>
+            <button type="button" class="btn btn-orange" id="btnTimerReset">Сброс</button>
+          </div>
+        </div>
+
+        <!-- Материалы, чек-лист, совет -->
+        <div class="card">
+          <div style="font-size:12px; font-weight:900; color:var(--blue); margin-bottom:4px;">МАТЕРИАЛЫ</div>
+          <div style="font-size:13px; font-weight:700;">${lesson.materials}</div>
+          <div style="font-size:12px; font-weight:900; color:var(--green); margin:12px 0 6px;">ПОШАГОВОЕ ЗАДАНИЕ</div>
+          <div style="display:flex; flex-direction:column; gap:6px;">
+            ${lesson.steps.map((st, idx) => `
+              <label style="display:flex; align-items:flex-start; gap:8px; font-size:13px; font-weight:700; cursor:pointer;">
+                <input type="checkbox" ${ls.checklist[idx] ? 'checked' : ''} data-step-idx="${idx}" style="margin-top:3px; width:16px; height:16px; accent-color:var(--green);" />
+                <span style="${ls.checklist[idx] ? 'text-decoration:line-through; color:var(--text-muted);' : ''}">${st}</span>
+              </label>
+            `).join('')}
+          </div>
+          <div style="margin-top:12px; padding:10px 12px; border-radius:12px; background:var(--surface-2); font-size:12px; font-weight:700;">
+            <b>Совет преподавателя:</b> ${lesson.tip}
+          </div>
+        </div>
+
+        <!-- Генератор строгого ИИ-промпта и оценка -->
+        <div class="card" style="display:flex; flex-direction:column; gap:10px;">
+          <div style="font-size:12px; font-weight:900; color:var(--purple);">СТРОГИЙ ИИ-ПРЕПОДАВАТЕЛЬ (ИЗ 100 БАЛЛОВ)</div>
+          <textarea class="textarea" id="aiPromptArea" rows="5" readonly>${escapeHtml(promptText)}</textarea>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-purple btn-sm" id="btnCopyPrompt">Скопировать промпт</button>
+          </div>
+          <textarea class="textarea" id="aiPasteArea" rows="3" placeholder="Вставьте сюда ответ нейросети (например: 87/100, Оценка: 82, Итого: 75 баллов)..."></textarea>
+          <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+            <label style="font-size:13px; font-weight:800;">Оценка (0–100):</label>
+            <input type="number" id="manualScoreInput" class="input" style="width:96px;" min="0" max="100" value="${ls.bestScore !== null ? ls.bestScore : 75}" />
+            <span id="scorePreviewStars" class="stars-row">${starsSvg(scoreToStars(ls.bestScore !== null ? ls.bestScore : 75), 18)}</span>
+            <button type="button" class="btn btn-green" id="btnSaveScore">Сохранить оценку</button>
+            ${ls.bestScore !== null ? `<button type="button" class="btn btn-red btn-sm" id="btnResetLessonScore">Сбросить оценку урока</button>` : ''}
+          </div>
+          <div style="font-size:11px; color:var(--text-muted); font-weight:700;">
+            50–69 = 1★ • 70–84 = 2★ • 85–100 = 3★ (меньше 50 — совет доработать).
+          </div>
+        </div>
+
+        <!-- Фото работы и заметка -->
+        <div class="card" style="display:flex; flex-direction:column; gap:10px;">
+          <div style="font-size:12px; font-weight:900; color:var(--orange);">ФОТО ВАШЕЙ РАБОТЫ И ЗАМЕТКА</div>
+          <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+            <label class="btn btn-blue btn-sm" style="cursor:pointer;">
+              Загрузить фото
+              <input type="file" id="lessonPhotoInput" accept="image/*" style="display:none;" />
+            </label>
+            ${photoUrl ? `<button type="button" class="btn btn-red btn-sm" id="btnDeleteLessonPhoto">Удалить фото</button>` : ''}
+          </div>
+          ${photoUrl ? `<img src="${photoUrl}" alt="Фото работы" style="max-width:100%; max-height:280px; object-fit:contain; border-radius:12px; background:#0F172A;" />` : ''}
+          <textarea class="textarea" id="lessonNoteArea" rows="2" placeholder="Заметка к работе...">${escapeHtml(ls.note || '')}</textarea>
+        </div>
+      `;
+
+      // Обработчики внутри урока
+      document.getElementById('btnLessonOpenPdf').onclick = () => openPdfModal(lesson.id);
+
+      document.getElementById('btnTimerToggle').onclick = () => {
+        if (timerRunning) {
+          stopTimer();
+          saveState();
+          document.getElementById('btnTimerToggle').textContent = 'Старт';
+        } else {
+          timerRunning = true;
+          document.getElementById('btnTimerToggle').textContent = 'Пауза';
+          timerInterval = setInterval(() => {
+            if (ls.timeLeft > 0) {
+              ls.timeLeft--;
+              const td = document.getElementById('lessonTimerDisplay');
+              if (td) td.textContent = formatTimer(ls.timeLeft);
+            } else {
+              stopTimer();
+              playBeep();
+              showToast('Таймер завершён!', 'success');
+              const bt = document.getElementById('btnTimerToggle');
+              if (bt) bt.textContent = 'Старт';
+            }
+          }, 1000);
+        }
+      };
+
+      document.getElementById('btnTimerReset').onclick = () => {
+        const defaultSec = lesson.minutes * 60;
+        if (ls.timeLeft < defaultSec) {
+          showConfirm({
+            icon: '⏱️',
+            title: 'Сбросить таймер?',
+            text: `Вы уже потратили часть времени. Сбросить таймер обратно на ${lesson.minutes}:00?`,
+            confirmText: 'Сбросить',
+            variant: 'warn',
+            onConfirm: () => {
+              stopTimer();
+              ls.timeLeft = defaultSec;
+              saveState();
+              renderLessonModalBody();
+            }
+          });
+        } else {
+          ls.timeLeft = defaultSec;
+          saveState();
+          renderLessonModalBody();
+        }
+      };
+
+      body.querySelectorAll('[data-step-idx]').forEach(cb => {
+        cb.onchange = () => {
+          ls.checklist[Number(cb.dataset.stepIdx)] = cb.checked;
+          saveState();
+          renderLessonModalBody();
+        };
+      });
+
+      document.getElementById('btnCopyPrompt').onclick = () => {
+        const area = document.getElementById('aiPromptArea');
+        area.select();
+        document.execCommand('copy');
+        showToast('Промпт скопирован!', 'success');
+      };
+
+      const scoreInput = document.getElementById('manualScoreInput');
+      const preview = document.getElementById('scorePreviewStars');
+      scoreInput.oninput = () => {
+        const v = Math.max(0, Math.min(100, Number(scoreInput.value) || 0));
+        preview.innerHTML = starsSvg(scoreToStars(v), 18);
+      };
+      document.getElementById('aiPasteArea').oninput = (e) => {
+        const parsed = parseScore(e.target.value);
+        if (parsed !== null) {
+          scoreInput.value = parsed;
+          preview.innerHTML = starsSvg(scoreToStars(parsed), 18);
+        }
+      };
+
+      document.getElementById('btnSaveScore').onclick = () => {
+        const score = Math.max(0, Math.min(100, Math.round(Number(scoreInput.value) || 0)));
+        const stars = scoreToStars(score);
+        ls.attempts.push({ date: new Date().toISOString(), score, stars });
+
+        if (score < 50) {
+          showToast(`Оценка ${score}/100. Нужно минимум 50 баллов для 1★ — доработайте рисунок!`, 'warn');
+        } else {
+          if (ls.bestScore === null || score > ls.bestScore) ls.bestScore = score;
+          if (stars > ls.stars) ls.stars = stars;
+
+          let bonusMsg = '';
+          if (!ls.rewardedFirst && stars >= 1) {
+            ls.rewardedFirst = true;
+            state.gems += 10;
+            state.xp += 30;
+            bonusMsg = ' +10 кристаллов, +30 XP';
+          }
+          if (!ls.rewardedMaster && stars === 3) {
+            ls.rewardedMaster = true;
+            state.gems += 5;
+            state.xp += 20;
+            bonusMsg += ' +5 кристаллов (3★)!';
+          }
+          recordActivity();
+          showToast(`Сохранено: ${score}/100 (${stars}★)${bonusMsg}`, 'success');
+        }
+        saveState();
+        document.getElementById('lessonModalStars').innerHTML = starsSvg(ls.stars, 17);
+        renderHeaderAndBanner();
+        renderCourse();
+        renderLessonModalBody();
+      };
+
+      const resetBtn = document.getElementById('btnResetLessonScore');
+      if (resetBtn) {
+        resetBtn.onclick = () => {
+          showConfirm({
+            icon: '🗑️',
+            title: 'Сбросить оценку урока?',
+            text: `Текущая оценка и звёзды для урока ${lesson.id} будут очищены.`,
+            confirmText: 'Сбросить оценку',
+            variant: 'danger',
+            onConfirm: () => {
+              ls.bestScore = null;
+              ls.stars = 0;
+              saveState();
+              document.getElementById('lessonModalStars').innerHTML = starsSvg(0, 17);
+              renderHeaderAndBanner();
+              renderCourse();
+              renderLessonModalBody();
+              showToast('Оценка урока сброшена', 'info');
+            }
+          });
+        };
+      }
+
+      document.getElementById('lessonPhotoInput').onchange = async (e) => {
+        const f = e.target.files && e.target.files[0];
+        e.target.value = '';
+        if (!f) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = async () => {
+            const max = 1100;
+            let w = img.width, h = img.height;
+            if (w > max || h > max) {
+              if (w > h) { h = Math.round(h * max / w); w = max; }
+              else { w = Math.round(w * max / h); h = max; }
+            }
+            const c = document.createElement('canvas');
+            c.width = w; c.height = h;
+            c.getContext('2d').drawImage(img, 0, 0, w, h);
+            const dataUrl = c.toDataURL('image/jpeg', 0.82);
+            const photoId = `photo_u${lesson.id}_${Date.now()}`;
+            memoryPhotoMap[photoId] = dataUrl;
+            const ok = await idbPutSafe('photos', photoId, { dataUrl, lessonId: lesson.id, date: new Date().toISOString() });
+            ls.photoId = photoId;
+            saveState();
+            showToast(ok ? 'Фото сохранено в браузере' : 'Фото сохранено в память вкладки', ok ? 'success' : 'warn');
+            renderLessonModalBody();
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(f);
+      };
+
+      const delPhotoBtn = document.getElementById('btnDeleteLessonPhoto');
+      if (delPhotoBtn) {
+        delPhotoBtn.onclick = () => {
+          showConfirm({
+            icon: '🖼️',
+            title: 'Удалить фото работы?',
+            text: 'Прикреплённое фото будет удалено из этого урока и галереи.',
+            confirmText: 'Удалить фото',
+            variant: 'danger',
+            onConfirm: async () => {
+              if (ls.photoId) {
+                delete memoryPhotoMap[ls.photoId];
+                await idbDeleteSafe('photos', ls.photoId);
+                ls.photoId = null;
+                saveState();
+                renderLessonModalBody();
+                showToast('Фото удалено', 'info');
+              }
+            }
+          });
+        };
+      }
+
+      document.getElementById('lessonNoteArea').oninput = (e) => {
+        ls.note = e.target.value;
+        saveState();
+      };
+    }
+
+    function buildStrictPrompt(lesson, range) {
+      return `Ты — строгий преподаватель академического рисунка по учебнику Н. Г. Ли «Основы учебного академического рисунка».
+Оцени прикреплённую работу по уроку ${lesson.id} «${lesson.title}» (PDF стр. ${range.start}–${range.end}, книга: ${lesson.bookPages}).
+
+Поставь оценку СТРОГО из 100 баллов по 4 критериям:
+1) Компоновка в листе — до 25 баллов
+2) Конструкция и перспектива — до 30 баллов
+3) Светотень и штриховка — до 25 баллов
+4) Завершённость и цельность — до 20 баллов
+
+Обязательно укажи конкретные ошибки и как их исправить.
+В самом конце напиши строку в формате: ИТОГ: XX/100`;
+    }
+
+    function parseScore(text) {
+      if (!text) return null;
+      const m1 = text.match(/ИТОГ\s*[:\-–]?\s*(\d{1,3})\s*\/\s*100/i);
+      if (m1) return Math.min(100, Number(m1[1]));
+      const m2 = text.match(/(\d{1,3})\s*\/\s*100/i);
+      if (m2) return Math.min(100, Number(m2[1]));
+      const m3 = text.match(/оценка\s*[:\-–]?\s*(\d{1,3})/i);
+      if (m3) return Math.min(100, Number(m3[1]));
+      const m4 = text.match(/итого\s*[:\-–]?\s*(\d{1,3})\s*балл/i);
+      if (m4) return Math.min(100, Number(m4[1]));
+      return null;
+    }
+
+    /* =========================================================================
+       8. ГАЛЕРЕЯ, КАЛЕНДАРЬ, МАГАЗИН, НАСТРОЙКИ
+       ========================================================================= */
+    async function openGalleryModal() {
+      openModal('galleryModal');
+      const body = document.getElementById('galleryModalBody');
+      const items = [];
+      for (const l of LESSONS) {
+        const ls = getLessonState(l.id);
+        if (ls.photoId) {
+          let url = memoryPhotoMap[ls.photoId];
+          if (!url) {
+            const rec = await idbGetSafe('photos', ls.photoId);
+            if (rec && rec.dataUrl) { url = rec.dataUrl; memoryPhotoMap[ls.photoId] = url; }
+          }
+          if (url) items.push({ lesson: l, ls, url });
+        }
+      }
+
+      if (items.length === 0) {
+        body.innerHTML = `<div style="text-align:center; padding:32px; color:var(--text-muted); font-weight:800;">Пока нет сохранённых фото. Загрузите первую работу внутри любого урока!</div>`;
+        return;
+      }
+
+      body.innerHTML = `
+        <div class="gallery-grid">
+          ${items.map(it => `
+            <div class="gallery-card">
+              <img src="${it.url}" alt="Урок ${it.lesson.id}" />
+              <div style="padding:10px; display:flex; flex-direction:column; gap:6px;">
+                <div style="font-size:13px; font-weight:900;">Урок ${it.lesson.id}: ${it.lesson.title}</div>
+                <div style="display:flex; align-items:center; justify-content:space-between;">
+                  <span class="stars-row">${starsSvg(it.ls.stars, 14)}</span>
+                  <button type="button" class="btn btn-red btn-sm" data-gal-del="${it.lesson.id}">Удалить</button>
+                </div>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+
+      body.querySelectorAll('[data-gal-del]').forEach(btn => {
+        btn.onclick = () => {
+          const lid = Number(btn.dataset.galDel);
+          showConfirm({
+            icon: '🖼️',
+            title: 'Удалить фото из галереи?',
+            text: `Фото для урока ${lid} будет удалено.`,
+            confirmText: 'Удалить',
+            variant: 'danger',
+            onConfirm: async () => {
+              const ls = getLessonState(lid);
+              if (ls.photoId) {
+                delete memoryPhotoMap[ls.photoId];
+                await idbDeleteSafe('photos', ls.photoId);
+                ls.photoId = null;
+                saveState();
+                openGalleryModal();
+              }
+            }
+          });
+        };
+      });
+    }
+
+    function openCalendarModal() {
+      openModal('calendarModal');
+      const days = [];
+      for (let i = 27; i >= 0; i--) {
+        const d = new Date();
+        d.setDate(d.getDate() - i);
+        const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        days.push({ key, num: d.getDate(), cnt: state.activity[key] || 0 });
+      }
+      document.getElementById('calendarModalBody').innerHTML = `
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <div class="card" style="flex:1; min-width:140px; text-align:center;">
+            <div style="font-size:12px; font-weight:800; color:var(--text-muted);">Текущий стрик</div>
+            <div style="font-size:28px; font-weight:900; color:#FF9600;">${state.streak.count} дн.</div>
+          </div>
+          <div class="card" style="flex:1; min-width:140px; text-align:center;">
+            <div style="font-size:12px; font-weight:800; color:var(--text-muted);">Лучший стрик</div>
+            <div style="font-size:28px; font-weight:900; color:var(--green);">${state.streak.best} дн.</div>
+          </div>
+        </div>
+        <div class="heatmap-grid">
+          ${days.map(d => `<div class="heatmap-cell ${d.cnt >= 2 ? 'lv2' : d.cnt === 1 ? 'lv1' : ''}" title="${d.key}: ${d.cnt}">${d.num}</div>`).join('')}
+        </div>
+      `;
+    }
+
+    function openShopModal() {
+      openModal('shopModal');
+      document.getElementById('shopModalBody').innerHTML = `
+        <div class="card" style="text-align:center;">
+          <div style="font-size:13px; font-weight:800; color:var(--text-muted);">Ваш баланс</div>
+          <div style="font-size:28px; font-weight:900; color:var(--blue);">${state.gems} кристаллов</div>
+          <div style="font-size:12px; font-weight:700; color:var(--text-muted); margin-top:4px;">Заморозок стрика в наличии: ${state.freezes}</div>
+        </div>
+        <button type="button" class="btn btn-blue btn-lg" id="btnBuyFreeze" ${state.gems < 50 ? 'disabled' : ''}>
+          Купить заморозку стрика (50 кристаллов)
+        </button>
+        <div style="font-size:12px; font-weight:700; color:var(--text-muted);">
+          +10 кристаллов за первый зачёт урока (≥1★), +5 за улучшение до 3★.
+        </div>
+      `;
+      document.getElementById('btnBuyFreeze').onclick = () => {
+        showConfirm({
+          icon: '🧊',
+          title: 'Купить заморозку стрика?',
+          text: 'С вашего баланса будет списано 50 кристаллов.',
+          confirmText: 'Купить за 50',
+          variant: 'primary',
+          onConfirm: () => {
+            if (state.gems >= 50) {
+              state.gems -= 50;
+              state.freezes += 1;
+              saveState();
+              renderHeaderAndBanner();
+              openShopModal();
+              showToast('Заморозка стрика куплена!', 'success');
+            }
+          }
+        });
+      };
+    }
+
+    function openSettingsModal() {
+      openModal('settingsModal');
+      const body = document.getElementById('settingsModalBody');
+      body.innerHTML = `
+        <div class="card">
+          <div style="font-size:12px; font-weight:900; color:var(--blue); margin-bottom:8px;">ДИАГНОСТИКА СРЕДЫ</div>
+          <div class="diag-strip" id="settingsDiagStrip"></div>
+          ${!storageAvailable ? `<div style="margin-top:8px; font-size:12px; font-weight:700; color:var(--orange-dark);">Внимание: localStorage заблокирован этой средой. Прогресс хранится только в памяти вкладки.</div>` : ''}
+        </div>
+        <div class="card" style="display:flex; flex-direction:column; gap:10px;">
+          <div style="font-size:12px; font-weight:900; color:var(--green);">БЭКАП ПРОГРЕССА (JSON, БЕЗ ТЯЖЁЛОГО PDF)</div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-blue btn-sm" id="btnExportJson">Экспорт JSON</button>
+            <button type="button" class="btn btn-surface btn-sm" id="btnImportJson">Импорт JSON</button>
+          </div>
+        </div>
+        <div class="card" style="border-color:var(--red);">
+          <div style="font-size:12px; font-weight:900; color:var(--red); margin-bottom:8px;">ОПАСНАЯ ЗОНА</div>
+          <button type="button" class="btn btn-red btn-sm" id="btnResetAllProgress">Полный сброс прогресса курса</button>
+        </div>
+      `;
+      renderDiagStrip(document.getElementById('settingsDiagStrip'));
+
+      document.getElementById('btnExportJson').onclick = () => {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `academy_li_backup_${getTodayStr()}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('JSON-бэкап скачан', 'success');
+      };
+
+      document.getElementById('btnImportJson').onclick = () => {
+        showConfirm({
+          icon: '📥',
+          title: 'Импорт JSON-бэкапа',
+          text: 'Текущий прогресс курса будет заменён данными из выбранного файла. Продолжить?',
+          confirmText: 'Выбрать файл',
+          variant: 'warn',
+          onConfirm: () => document.getElementById('jsonImportInput').click()
+        });
+      };
+
+      document.getElementById('btnResetAllProgress').onclick = () => {
+        showConfirm({
+          icon: '🚨',
+          title: 'Полный сброс прогресса?',
+          text: 'Все оценки, звёзды, кристаллы, XP, стрик и заметки будут удалены без возможности восстановления.',
+          confirmText: 'Сбросить всё',
+          variant: 'danger',
+          onConfirm: () => {
+            state = structuredClone(DEFAULT_STATE);
+            saveState();
+            renderHeaderAndBanner();
+            renderCourse();
+            closeModal('settingsModal');
+            showToast('Весь прогресс сброшен', 'info');
+          }
+        });
+      };
+    }
+
+    /* =========================================================================
+       9. ИНИЦИАЛИЗАЦИЯ И ГЛОБАЛЬНЫЕ ОБРАБОТЧИКИ
+       ========================================================================= */
+    function applyTheme() {
+      document.documentElement.classList.toggle('dark', state.theme === 'dark');
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      applyTheme();
+      renderHeaderAndBanner();
+      renderCourse();
+      tryLoadPdfFromIDBOnStart();
+
+      // Переключатель темы
+      document.getElementById('btnThemeToggle').onclick = () => {
+        state.theme = state.theme === 'dark' ? 'light' : 'dark';
+        saveState();
+        applyTheme();
+      };
+
+      // Свободный режим
+      document.getElementById('toggleFreeMode').onchange = (e) => {
+        state.freeMode = e.target.checked;
+        saveState();
+        renderCourse();
+      };
+
+      // Кнопки загрузки/открытия PDF
+      document.getElementById('btnOpenPdfHeader').onclick = () => openPdfModal(null);
+      document.getElementById('btnUploadPdfMain').onclick = () => document.getElementById('pdfFileInput').click();
+      document.getElementById('pdfPickBtn').onclick = () => document.getElementById('pdfFileInput').click();
+      document.getElementById('pdfFileInput').onchange = handlePdfFileSelected;
+
+      // Кнопки закрытия урока (ВСЕГДА работают напрямую)
+      document.getElementById('lessonBackBtn').onclick = requestCloseLesson;
+      document.getElementById('lessonCloseBtn').onclick = requestCloseLesson;
+
+      // Кнопки закрытия PDF (ВСЕГДА работают напрямую)
+      document.getElementById('pdfBackBtn').onclick = () => closeModal('pdfModal');
+      document.getElementById('pdfCloseBtn').onclick = () => closeModal('pdfModal');
+
+      // Управление PDF
+      document.getElementById('pdfPrevBtn').onclick = () => {
+        const step = pdfSpread ? 2 : 1;
+        pdfCurrentPage = Math.max(1, pdfCurrentPage - step);
+        renderPdfCurrentView();
+      };
+      document.getElementById('pdfNextBtn').onclick = () => {
+        const step = pdfSpread ? 2 : 1;
+        const max = pdfTotalPages || 239;
+        pdfCurrentPage = Math.min(max, pdfCurrentPage + step);
+        renderPdfCurrentView();
+      };
+      document.getElementById('pdfPageInput').onchange = (e) => {
+        const max = pdfTotalPages || 239;
+        pdfCurrentPage = Math.max(1, Math.min(max, Number(e.target.value) || 1));
+        renderPdfCurrentView();
+      };
+      document.getElementById('pdfJumpLessonBtn').onclick = () => {
+        if (!pdfActiveLessonId) return;
+        const l = LESSONS.find(x => x.id === pdfActiveLessonId);
+        if (l) {
+          pdfCurrentPage = getAdjustedPdfRange(l).start;
+          renderPdfCurrentView();
+        }
+      };
+      document.getElementById('pdfZoomOutBtn').onclick = () => { pdfScale = Math.max(0.5, pdfScale - 0.2); renderPdfCurrentView(); };
+      document.getElementById('pdfZoomInBtn').onclick = () => { pdfScale = Math.min(3.0, pdfScale + 0.2); renderPdfCurrentView(); };
+      document.getElementById('pdfFitBtn').onclick = () => { pdfScale = 1.15; renderPdfCurrentView(); };
+      document.getElementById('pdfSpreadBtn').onclick = () => { pdfSpread = !pdfSpread; renderPdfCurrentView(); };
+      document.getElementById('pdfInvertBtn').onclick = () => { pdfInverted = !pdfInverted; renderPdfCurrentView(); };
+      document.getElementById('pdfEngineBtn').onclick = () => {
+        pdfEngine = pdfEngine === 'pdfjs' ? 'native' : pdfEngine === 'native' ? 'link' : 'pdfjs';
+        renderPdfCurrentView();
+      };
+      document.getElementById('pdfOffsetMinus').onclick = () => {
+        state.pdfOffset = (Number(state.pdfOffset) || 0) - 1;
+        saveState();
+        document.getElementById('pdfOffsetVal').textContent = state.pdfOffset > 0 ? `+${state.pdfOffset}` : String(state.pdfOffset);
+        renderCourse();
+      };
+      document.getElementById('pdfOffsetPlus').onclick = () => {
+        state.pdfOffset = (Number(state.pdfOffset) || 0) + 1;
+        saveState();
+        document.getElementById('pdfOffsetVal').textContent = state.pdfOffset > 0 ? `+${state.pdfOffset}` : String(state.pdfOffset);
+        renderCourse();
+      };
+      document.getElementById('pdfDeleteBtn').onclick = () => {
+        showConfirm({
+          icon: '📄',
+          title: 'Удалить загруженный PDF?',
+          text: 'Файл PDF будет удалён из браузера. Весь ваш прогресс, звёзды и фото работ сохранятся.',
+          confirmText: 'Удалить PDF',
+          variant: 'danger',
+          onConfirm: async () => {
+            window.__pdfMasterBytes = null;
+            revokePdfBlobUrl();
+            pdfDoc = null;
+            pdfTotalPages = 0;
+            pdfSaveMessage = '';
+            await idbDeleteSafe('files', 'course_pdf');
+            renderHeaderAndBanner();
+            renderPdfCurrentView();
+            showToast('PDF удалён', 'info');
+          }
+        });
+      };
+
+      // Остальные модалки
+      document.getElementById('btnOpenGallery').onclick = openGalleryModal;
+      document.getElementById('btnOpenCalendar').onclick = openCalendarModal;
+      document.getElementById('btnOpenCalendarMain').onclick = openCalendarModal;
+      document.getElementById('btnOpenShop').onclick = openShopModal;
+      document.getElementById('btnOpenSettings').onclick = openSettingsModal;
+
+      document.querySelectorAll('[data-close-modal]').forEach(btn => {
+        btn.onclick = () => closeModal(btn.dataset.closeModal);
+      });
+
+      // Confirm modal кнопки
+      document.getElementById('confirmCancelBtn').onclick = closeConfirm;
+      document.getElementById('confirmCloseX').onclick = closeConfirm;
+      document.getElementById('confirmOkBtn').onclick = () => {
+        const fn = confirmCallback;
+        closeConfirm();
+        if (typeof fn === 'function') fn();
+      };
+
+      // Импорт JSON
+      document.getElementById('jsonImportInput').onchange = (e) => {
+        const f = e.target.files && e.target.files[0];
+        e.target.value = '';
+        if (!f) return;
+        const r = new FileReader();
+        r.onload = (ev) => {
+          try {
+            const parsed = JSON.parse(ev.target.result);
+            state = { ...structuredClone(DEFAULT_STATE), ...parsed };
+            saveState();
+            applyTheme();
+            renderHeaderAndBanner();
+            renderCourse();
+            showToast('Прогресс импортирован!', 'success');
+          } catch (err) {
+            showToast('Ошибка чтения JSON файла', 'error');
+          }
+        };
+        r.readAsText(f);
+      };
+
+      // Глобальный Escape: закрывает ТОЛЬКО верхнюю открытую модалку
+      document.addEventListener('keydown', (e) => {
+        if (e.key !== 'Escape') return;
+        if (document.getElementById('confirmModal').classList.contains('open')) {
+          closeConfirm();
+        } else if (document.getElementById('pdfModal').classList.contains('open')) {
+          closeModal('pdfModal');
+        } else if (document.getElementById('settingsModal').classList.contains('open')) {
+          closeModal('settingsModal');
+        } else if (document.getElementById('galleryModal').classList.contains('open')) {
+          closeModal('galleryModal');
+        } else if (document.getElementById('calendarModal').classList.contains('open')) {
+          closeModal('calendarModal');
+        } else if (document.getElementById('shopModal').classList.contains('open')) {
+          closeModal('shopModal');
+        } else if (document.getElementById('lessonModal').classList.contains('open')) {
+          requestCloseLesson();
+        }
+      });
+    });
+  </script>
+</body>
+</html>
